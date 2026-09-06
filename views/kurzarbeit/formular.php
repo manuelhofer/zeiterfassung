@@ -11,6 +11,7 @@ declare(strict_types=1);
  * - $csrfToken (string)
  * - optional: $flash (array{ok?:string,err?:string})
  */
+$seitenTitel = 'Kurzarbeit bearbeiten';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<string,mixed> $plan */

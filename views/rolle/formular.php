@@ -10,6 +10,7 @@ declare(strict_types=1);
  * - optional: $csrfToken (string)
  * - optional: $fehlermeldung (string)
  */
+$seitenTitel = 'Rolle bearbeiten';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<string,mixed>|null $rolle */

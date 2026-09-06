@@ -19,6 +19,7 @@ declare(strict_types=1);
  * - optional: $ladefehler (bool) – true, wenn die Liste nicht gelesen werden konnte
  * - $csrfBereich (string) – Bereichsname für `Csrf`, kommt aus dem Controller
  */
+$seitenTitel = 'Krankzeiten';
 require __DIR__ . '/../layout/header.php';
 
 $csrfBereich = (string)($csrfBereich ?? '');

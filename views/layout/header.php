@@ -190,7 +190,26 @@ if ($hatKonfigurationAdminRecht) {
 <html lang="de">
 <head>
     <meta charset="utf-8">
-    <title>Zeiterfassung</title>
+    <?php
+        /**
+         * Seitentitel: `$seitenTitel` setzt die Maske **vor** dem `require`
+         * dieser Datei, genau wie im Terminal (`views/terminal/_layout_top.php`).
+         *
+         * Vorher stand hier fuer alle Masken derselbe Text. Wer sich zwei
+         * Ansichten als Lesezeichen ablegt oder zwei Tabs offen hat, sah
+         * zweimal "Zeiterfassung" und musste raten.
+         *
+         * Bewusst keine Liste "Route -> Titel" an dieser Stelle: Das waere eine
+         * zweite Fassung des `switch` in `public/index.php`, von Hand gepflegt
+         * und beim naechsten neuen Bereich vergessen. Wer keinen Titel setzt,
+         * bekommt weiterhin den alten.
+         */
+        $seitenTitelRoh = isset($seitenTitel) ? trim((string)$seitenTitel) : '';
+        $seitenTitelVoll = $seitenTitelRoh !== ''
+            ? $seitenTitelRoh . ' – Zeiterfassung'
+            : 'Zeiterfassung';
+    ?>
+    <title><?php echo htmlspecialchars($seitenTitelVoll, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         body {

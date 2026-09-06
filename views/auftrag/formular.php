@@ -15,6 +15,7 @@ declare(strict_types=1);
  * - optional: $fehlermeldung (string|null)
  * - $csrfBereich (string) – Bereichsname für `Csrf`, kommt aus dem Controller
  */
+$seitenTitel = 'Auftrag bearbeiten';
 require __DIR__ . '/../layout/header.php';
 
 $csrfBereich      = (string)($csrfBereich ?? '');

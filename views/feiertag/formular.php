@@ -11,7 +11,8 @@ declare(strict_types=1);
  */
 $csrfBereich = (string)($csrfBereich ?? '');
 ?>
-<?php require __DIR__ . '/../layout/header.php'; ?>
+<?php $seitenTitel = 'Feiertag bearbeiten';
+require __DIR__ . '/../layout/header.php'; ?>
 
 <section>
     <h2>Feiertag bearbeiten</h2>

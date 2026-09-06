@@ -18,6 +18,55 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-18 jede-maske-hat-ihren-titel
+
+### ANLASS
+Entscheidung zu D-03. `views/layout/header.php` setzte für alle Masken
+`<title>Zeiterfassung</title>`. Wer zwei Ansichten als Lesezeichen ablegt
+oder mehrere Tabs offen hat, sah überall denselben Text und musste raten. Das
+Terminal kann es längst besser – es kennt `$seitenTitel`.
+
+### EINGELESEN
+- `views/terminal/_layout_top.php` – wie das Terminal seinen Titel bekommt.
+- `public/index.php` – warum eine Liste »Route → Titel« an der falschen
+  Stelle wäre: Der Kommentar zu `$offeneSeiten` beschreibt genau diesen
+  Fehler, eine zweite von Hand gepflegte Fassung des `switch`.
+- Die Überschriften der 46 Masken, damit Titel und Seite dasselbe sagen.
+
+### DATEIEN
+- `views/layout/header.php`
+- 46 Masken unter `views/` (je eine Zeile)
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Die Monatsübersicht heißt im Browser-Tab »Monatsübersicht – Zeiterfassung«,
+die Mitarbeiterverwaltung »Mitarbeiterverwaltung – Zeiterfassung«, und keine
+Backend-Route liefert mehr den nackten Titel »Zeiterfassung«.
+
+### DONE
+- `header.php` liest ein optionales `$seitenTitel`, das die Maske **vor** dem
+  `require` setzt – dasselbe Verfahren wie im Terminal. Ohne Angabe bleibt es
+  beim alten Titel; niemand muss also mitziehen.
+- Alle 46 Masken setzen ihren Titel, benannt nach ihrer eigenen Überschrift.
+
+### TEST
+Alle 73 Backend-Routen durchgerufen: keine antwortet mehr mit dem nackten
+Titel »Zeiterfassung«, keine mit einem unerwarteten Statuscode, und im
+Serverlog steht keine PHP-Meldung. Stichprobe der Tab-Titel: Dashboard,
+Tagesansicht, Monatsübersicht, Meine Urlaubsanträge, Mitarbeiterverwaltung,
+Aufträge, Rollenverwaltung, Konfiguration, Logs, Offline-Queue,
+Mitarbeiterportal, Terminalverwaltung, Smoke-Test, Urlaubsverwaltung,
+Maschinen – je mit dem Zusatz »– Zeiterfassung«. `php -l` auf allen 47
+geänderten Dateien.
+
+### NICHT ERREICHT
+Der Titel ist statisch je Maske. Die Monatsübersicht könnte Monat und
+Mitarbeiter mitnennen (»Monatsübersicht 09/2026 – …«), das Auftragsdetail
+seine Nummer. Das ist eine Verbesserung obendrauf und kein Teil dieser
+Entscheidung; wer sie will, hat mit `$seitenTitel` jetzt den Platz dafür.
+
+
 ## P-2026-09-06-17 monatsuebersicht-schreibt-zahlen-deutsch
 
 ### ANLASS

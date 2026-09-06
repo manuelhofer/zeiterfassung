@@ -7,6 +7,7 @@ declare(strict_types=1);
  * - $regel (array<string,mixed>)
  * - optional: $fehlermeldung (string|null)
  */
+$seitenTitel = 'Rundungsregel bearbeiten';
 require __DIR__ . '/../layout/header.php';
 
 $regel        = is_array($regel ?? null) ? $regel : [];

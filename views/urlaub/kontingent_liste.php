@@ -10,6 +10,7 @@ declare(strict_types=1);
  * - $jahr, $vorjahr, $aktuellesJahr (int)
  * - optional: $flashOk (string|null), $fehlermeldung (string|null)
  */
+$seitenTitel = 'Urlaubskontingent';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $zeilen */

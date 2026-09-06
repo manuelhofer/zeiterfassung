@@ -14,6 +14,7 @@ declare(strict_types=1);
  * - $autoUebertragHinweis (string), $notiz (string)
  * - optional: $flashOk (string|null), $fehlermeldung (string|null)
  */
+$seitenTitel = 'Urlaubskontingent bearbeiten';
 require __DIR__ . '/../layout/header.php';
 
 $mitarbeiter   = $mitarbeiter ?? null;

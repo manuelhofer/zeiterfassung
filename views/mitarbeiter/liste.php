@@ -9,6 +9,7 @@ declare(strict_types=1);
  * - $listenStatus (string)
  * - optional: $ladefehler (bool) – true, wenn die Liste nicht gelesen werden konnte
  */
+$seitenTitel = 'Mitarbeiterverwaltung';
 require __DIR__ . '/../layout/header.php';
 
 $mitarbeiterListe = $mitarbeiterListe ?? [];

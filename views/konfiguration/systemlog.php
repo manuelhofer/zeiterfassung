@@ -11,6 +11,7 @@ declare(strict_types=1);
  * - optional: $ladefehler (bool) – true, wenn das Log nicht gelesen werden konnte
  * - $csrfBereich (string) – Bereichsname für `Csrf`, kommt aus dem Controller
  */
+$seitenTitel = 'System-Log';
 require __DIR__ . '/../layout/header.php';
 
 $csrfBereich = (string)($csrfBereich ?? '');

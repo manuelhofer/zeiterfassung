@@ -10,6 +10,7 @@ declare(strict_types=1);
  * - $csrfToken (string)
  * - optional: $ladefehler (bool) – true, wenn die Liste nicht gelesen werden konnte
  */
+$seitenTitel = 'Rundungsregeln';
 require __DIR__ . '/../layout/header.php';
 
 $regeln        = $regeln ?? [];

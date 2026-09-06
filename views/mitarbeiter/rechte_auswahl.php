@@ -9,6 +9,7 @@ declare(strict_types=1);
  * - $fehlermeldung (string|null)
  * - $successmeldung (string|null)
  */
+$seitenTitel = 'Rollen & Rechte';
 require __DIR__ . '/../layout/header.php';
 
 $mitarbeiterListe = $mitarbeiterListe ?? [];

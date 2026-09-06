@@ -9,6 +9,7 @@ declare(strict_types=1);
  * - $monatswerte (array|null)
  * - $tageswerte (array<int,array<string,mixed>>)
  */
+$seitenTitel = 'Monatsübersicht';
 require __DIR__ . '/../layout/header.php';
 
 $jahr        = $jahr ?? (int)date('Y');

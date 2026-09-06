@@ -12,6 +12,7 @@ declare(strict_types=1);
  * - $fehlermeldung (string|null)
  * - $csrfToken (string)
  */
+$seitenTitel = 'Meine Urlaubsanträge';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $antraege */

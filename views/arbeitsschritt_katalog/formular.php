@@ -8,6 +8,7 @@ declare(strict_types=1);
  * - $csrf (string) – Token des Bereichs `arbeitsschritt_katalog`
  * - optional: $fehlermeldung (string|null)
  */
+$seitenTitel = 'Arbeitsschritt im Katalog';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<string,mixed> $eintrag */

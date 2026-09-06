@@ -9,6 +9,7 @@ declare(strict_types=1);
  * - $planung (array<int,array<string,mixed>>)
  * - $fehlermeldung (string|null)
  */
+$seitenTitel = 'Jahresübersicht';
 require __DIR__ . '/../layout/header.php';
 
 $jahr = isset($jahr) ? (int)$jahr : (int)date('Y');

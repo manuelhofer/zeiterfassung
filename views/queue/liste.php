@@ -12,7 +12,8 @@ declare(strict_types=1);
  * - array|null $queueReport (Flash-Report nach "Queue verarbeiten")
  */
 ?>
-<?php require __DIR__ . '/../layout/header.php'; ?>
+<?php $seitenTitel = 'Offline-Queue';
+require __DIR__ . '/../layout/header.php'; ?>
 
 <section>
     <h2>Offline-Queue</h2>

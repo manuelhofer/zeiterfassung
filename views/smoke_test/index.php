@@ -37,6 +37,7 @@ declare(strict_types=1);
  * T-105 waren es rund sechzig lose Variablen, jetzt vierzehn Bündel – die
  * Begründung ist dieselbe geblieben.
  */
+$seitenTitel = 'Smoke-Test';
 require __DIR__ . '/../layout/header.php';
 ?>
 <section>

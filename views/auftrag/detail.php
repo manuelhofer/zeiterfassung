@@ -20,6 +20,7 @@ declare(strict_types=1);
  * - optional: $ladefehler (bool) – true, wenn die Buchungen nicht lesbar waren
  * - $csrfBereich (string) – Bereichsname für `Csrf`, kommt aus dem Controller
  */
+$seitenTitel = 'Auftrag';
 require __DIR__ . '/../layout/header.php';
 
 $csrfBereich         = (string)($csrfBereich ?? '');

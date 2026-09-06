@@ -13,7 +13,8 @@ declare(strict_types=1);
  * Diese View wird im Standard-Backend-Layout eingebunden.
  */
 ?>
-<?php require __DIR__ . '/../layout/header.php'; ?>
+<?php $seitenTitel = 'Feiertage';
+require __DIR__ . '/../layout/header.php'; ?>
 <?php
 $fehlermeldung = $fehlermeldung ?? null;
 $ladefehler    = (bool)($ladefehler ?? false);

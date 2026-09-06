@@ -9,6 +9,7 @@ declare(strict_types=1);
  * - $darfVerwalten (bool)
  * - optional: $fehlermeldung (string|null), $flashOk (string), $flashFehler (string)
  */
+$seitenTitel = 'Arbeitsschritt-Katalog';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $eintraege */

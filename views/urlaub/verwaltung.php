@@ -13,6 +13,7 @@ declare(strict_types=1);
  * - $filterStatus (string)
  * - $filterJahr (int)
  */
+$seitenTitel = 'Urlaubsverwaltung';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $antraege */

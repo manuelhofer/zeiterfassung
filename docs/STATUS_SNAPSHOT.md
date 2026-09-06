@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Jede Maske hat ihren Titel** (06.09.2026, P-2026-09-06-18). Das Backend
+hieß im Browser-Tab überall »Zeiterfassung«; jetzt steht dort, was die Maske
+ist. `header.php` nimmt dafür ein optionales `$seitenTitel` an, wie das
+Terminal es schon kannte.
+
 **Die Monatsübersicht schreibt ihre Zahlen deutsch** (06.09.2026,
 P-2026-09-06-17). Kopfzeile und Summenblock benutzen jetzt das Komma wie das
 PDF. Dabei hieß »Iststunden« auf derselben Seite zweierlei – in der Kopfzeile
@@ -118,9 +123,6 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   darunter jede Rechteverweigerung (`grep -rn "echo '<p>" controller`). Wer
   einen Verweis öffnet, den er nicht öffnen darf, landet auf einer weißen
   Seite mit einem Satz. Offen ist der Umfang: nur die Rechtefälle oder alle.
-- **D-03 Seitentitel im Backend** – `views/layout/header.php` setzt für jede
-  Maske `<title>Zeiterfassung</title>`. Lesezeichen, Verlauf und Tableiste
-  zeigen deshalb überall dasselbe. Das Terminal kennt `$seitenTitel` bereits.
 - **D-04 (Rest) Abkürzung `BF`** – »Urlaubstage (abzgl. BF)« und »BF (Rest
   Jahr)« stehen an drei Stellen ohne Erklärung. Ausschreiben hieße, es auch
   im PDF zu tun, sonst laufen die Texte auseinander.

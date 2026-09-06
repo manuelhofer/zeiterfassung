@@ -14,6 +14,7 @@ declare(strict_types=1);
  * - $limit
  * - $fehlermeldung
  */
+$seitenTitel = 'Logs';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $eintraege */

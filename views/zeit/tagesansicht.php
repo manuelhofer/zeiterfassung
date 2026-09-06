@@ -17,6 +17,7 @@ declare(strict_types=1);
  * - $flashOk / $flashFehler (string|null)
  * - $editBuchung (array|null)
  */
+$seitenTitel = 'Tagesansicht';
 require __DIR__ . '/../layout/header.php';
 
 $datum     = $datum ?? date('Y-m-d');

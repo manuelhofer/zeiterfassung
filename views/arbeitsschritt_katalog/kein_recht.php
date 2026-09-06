@@ -5,6 +5,7 @@ declare(strict_types=1);
  *
  * Erwartet nichts; die Seite ist der Hinweis selbst.
  */
+$seitenTitel = 'Keine Berechtigung';
 require __DIR__ . '/../layout/header.php';
 ?>
 <section>

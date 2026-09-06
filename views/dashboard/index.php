@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Erwartet:
  * - $mitarbeiterName (string)
  */
+$seitenTitel = 'Dashboard';
 require __DIR__ . '/../layout/header.php';
 
 $mitarbeiterName = $mitarbeiterName ?? 'Unbekannt';

@@ -9,6 +9,7 @@ declare(strict_types=1);
  * - optional: $fehlermeldung (string|null)
  * - optional: $ladefehler (bool) – true, wenn die Liste nicht gelesen werden konnte
  */
+$seitenTitel = 'Konfiguration';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $eintraege */

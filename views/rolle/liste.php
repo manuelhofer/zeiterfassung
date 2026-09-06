@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Erwartet:
  * - $rollen (array<int,array<string,mixed>>)
  */
+$seitenTitel = 'Rollenverwaltung';
 require __DIR__ . '/../layout/header.php';
 
 /** @var array<int,array<string,mixed>> $rollen */

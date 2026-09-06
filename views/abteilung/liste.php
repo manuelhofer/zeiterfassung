@@ -8,6 +8,7 @@ declare(strict_types=1);
  * - $fehlermeldung (string|null)
  * - optional: $ladefehler (bool) – true, wenn die Liste nicht gelesen werden konnte
  */
+$seitenTitel = 'Abteilungen';
 require __DIR__ . '/../layout/header.php';
 
 $abteilungen  = $abteilungen ?? [];

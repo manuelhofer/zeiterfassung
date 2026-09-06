@@ -16,6 +16,7 @@ declare(strict_types=1);
  * - optional: $zettel (array|null) – frisch erzeugter Aktivierungscode; er
  *   wird genau einmal angezeigt und ist danach nicht mehr abrufbar
  */
+$seitenTitel = 'Mitarbeiterportal';
 require __DIR__ . '/../layout/header.php';
 
 $csrfBereich = (string)($csrfBereich ?? 'portal_admin');
