@@ -18,6 +18,11 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Das Terminal zeigt kein Datenbankdatum mehr** (06.09.2026,
+P-2026-09-06-12). In der Übersicht stand `Datum: 2026-09-06`, obwohl der
+Formatierer in derselben Datei steht. Offen und als Entscheidung notiert: das
+Terminal schreibt Daten als `06-09-2026`, das übrige System als `06.09.2026`.
+
 **Die Auftragsnummer führt zum Auftrag** (06.09.2026, P-2026-09-06-11). Der
 Knopf »Details« steht am rechten Rand einer 1438 px breiten Tabelle und ist
 auf einem Notebook-Bildschirm nicht zu sehen; die Nummer war toter Text.

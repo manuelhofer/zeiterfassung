@@ -1989,7 +1989,11 @@ require __DIR__ . '/_layout_top.php';
             <?php endif; ?>
 
             <div class="status-small mt-05">
-                Datum: <strong><?php echo htmlspecialchars((string)($heuteDatum ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
+                <?php /* Ueber `$fmtDatumDE`, nicht roh: `$heuteDatum` ist `Y-m-d` aus der
+                        Datenbank, und `2026-09-06` gehoert nicht auf einen Bildschirm
+                        in der Halle. Der Formatierer steht ein paar Zeilen weiter oben
+                        und wird daneben schon benutzt. */ ?>
+                Datum: <strong><?php echo htmlspecialchars($fmtDatumDE((string)($heuteDatum ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
             </div>
 
             <div class="status-small mt-05"><strong>Heutige Buchungen</strong></div>

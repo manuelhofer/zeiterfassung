@@ -18,6 +18,51 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-12 terminal-zeigt-kein-datenbankdatum
+
+### ANLASS
+In der Übersicht des Terminals stand `Datum: 2026-09-06` – der Rohwert aus
+der Datenbank. Auf demselben Bildschirm steht oben `06-09-2026` und im
+Backend `06.09.2026`; dasselbe Datum also in drei Schreibweisen, eine davon
+für niemanden gedacht. Der Formatierer `$fmtDatumDE` steht in derselben Datei
+und wird ein paar Zeilen weiter für die Betriebsferien schon benutzt.
+
+### EINGELESEN
+- `views/terminal/start.php` – `$fmtDatumDE`, `$fmtDatum` und ihre Aufrufer.
+- `controller/TerminalController.php` – woher `$heuteDatum` kommt (`Y-m-d`).
+
+### DATEIEN
+- `views/terminal/start.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+In der Übersicht des Terminals steht `Datum: 06-09-2026` statt
+`Datum: 2026-09-06`.
+
+### DONE
+- Der Wert läuft durch `$fmtDatumDE`. Ein leerer Wert bleibt leer, ein
+  unlesbarer wird unverändert durchgereicht – beides regelt der Formatierer
+  schon.
+
+### TEST
+Am Terminal angemeldet, »Kommen« gebucht und die Übersicht abgerufen:
+`Datum: <strong>06-09-2026`. `php -l`.
+
+### NICHT ERREICHT
+Zwei Dinge sind aufgefallen und bleiben liegen, beide als eigenes Thema:
+
+1. `$fmtDatumDE` und `$fmtDatum` sind zeichengleich – zwei Namen für dieselbe
+   Funktion, direkt untereinander. Eine davon zu entfernen ist ein Refactor.
+2. Das Format `d-m-Y` selbst. Es heißt `fmtDatumDE`, und im Kommentar von
+   `public/js/terminal-autologout.js` steht sogar „Deutschland:
+   HH:MM:SS DD-MM-YYYY" – geschrieben wird in Deutschland aber `06.09.2026`.
+   Fünf Stellen betroffen (zwei Formatierer und einer für Zeitpunkte in
+   `start.php`, dazu die Uhren in `terminal-autologout.js` und
+   `terminal-rfid-ws.js`). Das ändert, was jeder Mitarbeiter täglich sieht,
+   und ist deshalb eine Entscheidung, kein stiller Patch.
+
+
 ## P-2026-09-06-11 auftragsnummer-fuehrt-zum-auftrag
 
 ### ANLASS
