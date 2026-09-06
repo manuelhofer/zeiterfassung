@@ -869,20 +869,23 @@ if ($hatKonfigurationAdminRecht) {
            und `tbody tr:hover td` weiter oben sind spezifischer als ein blosses
            `td.zelle-manuell` - die Bedeutungsfarbe wäre sonst auf jeder zweiten
            Zeile verschwunden. Und `.zelle-manuell` steht nach
-           `.zeile-betriebsferien`, weil bei gleichem Gewicht die spätere Regel
-           gewinnt: Eine von Hand korrigierte Zelle bleibt auch in einer
-           Betriebsferienzeile als solche erkennbar. */
+           `.zeile-wochenende` und `.zeile-betriebsferien`, weil bei gleichem
+           Gewicht die spätere Regel gewinnt: Eine von Hand korrigierte Zelle
+           bleibt auch in einer Betriebsferien- oder Wochenendzeile als solche
+           erkennbar. */
+        /* Wochenende in Tageslisten: nur ein leiser Hinweis, keine Wertung -
+           deshalb steht es zuerst und verliert gegen alles Folgende. Bei
+           gleichem Gewicht gewinnt die spaetere Regel. */
+        tbody tr.zeile-wochenende td {
+            background: #f4f6f7;
+        }
+
         tbody tr.zeile-betriebsferien td {
             background: #fffde7;
         }
 
         tbody tr td.zelle-manuell {
             background: #ffcdd2;
-        }
-
-        /* Wochenende in Tageslisten: nur ein leiser Hinweis, keine Wertung. */
-        tbody tr.zeile-wochenende td {
-            background: #f4f6f7;
         }
 
         .wert-fehlt {

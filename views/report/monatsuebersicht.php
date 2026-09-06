@@ -1318,8 +1318,27 @@ if (is_array($tageswerte) && $tageswerte !== []) {
                         }
                     }
 
-                    // Betriebsferien = gelb (manuelle Markierung erfolgt pro Zelle).
+                    // Zeilenfarben, von schwach nach stark: Wochenende grau,
+                    // Betriebsferien gelb. Die manuelle Markierung liegt auf
+                    // der Zelle und gewinnt gegen beide.
+                    //
+                    // Warum das Wochenende hier erst dazukommt: Das PDF und
+                    // das Stundenkonto hinterlegen es seit jeher, diese Liste
+                    // nicht - in einer Tabelle mit 30 Zeilen musste man die
+                    // Spalte "Typ" lesen, um den Samstag zu finden.
+                    $istWochenende = false;
+                    if ($datumIso !== '') {
+                        try {
+                            $istWochenende = (int)(new \DateTimeImmutable($datumIso))->format('N') >= 6;
+                        } catch (\Throwable) {
+                            $istWochenende = false;
+                        }
+                    }
+
                     $trStyle = '';
+                    if ($istWochenende) {
+                        $trStyle = ' class="zeile-wochenende"';
+                    }
                     if ($istBetriebsferien) {
                         $trStyle = ' class="zeile-betriebsferien"';
                     }

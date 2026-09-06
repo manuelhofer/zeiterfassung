@@ -18,6 +18,54 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-09 wochenende-auch-in-der-monatsuebersicht
+
+### ANLASS
+Das Monats-PDF hinterlegt Samstag und Sonntag seit P-2026-09-03-01, das
+Stundenkonto benutzt dafuer `.zeile-wochenende`. Die Monatsübersicht – die
+Liste, in der tatsächlich gearbeitet wird – tat es als einzige nicht: In 30
+gleich aussehenden Zeilen musste man die Spalte »Typ« lesen, um den Samstag
+zu finden. Die Klasse dafür gab es längst.
+
+### EINGELESEN
+- `views/layout/header.php` – die drei Bedeutungsfarben und der Kommentar zu
+  ihrer Reihenfolge.
+- `views/mitarbeiter/stundenkonto.php` – wie `.zeile-wochenende` dort gesetzt
+  wird.
+- `services/PDFService.php` – dass das PDF nach `format('N')` entscheidet.
+
+### DATEIEN
+- `views/report/monatsuebersicht.php`
+- `views/layout/header.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+In der Monatsübersicht für 09/2026 ist der 05.09. (Samstag) grau hinterlegt,
+und im 06.09. (Sonntag, mit von Hand geänderten Zeiten) bleiben genau die
+beiden geänderten Zellen rosa.
+
+### DONE
+- Die Zeile bekommt `.zeile-wochenende`, entschieden über `format('N') >= 6`
+  aus dem Datum – nicht über den Text der Spalte »Typ«.
+- Betriebsferien überschreiben das Grau weiterhin.
+- Reihenfolge im Stylesheet korrigiert: `.zeile-wochenende` steht jetzt
+  **vor** `.zeile-betriebsferien` und `.zelle-manuell`. Sie hatte dasselbe
+  Gewicht wie die manuelle Markierung und stand danach – ohne diesen Tausch
+  hätte das Grau die rosa Zelle geschluckt. Genau darüber steht der Hinweis
+  im Stylesheet schon, er galt bisher nur für die Betriebsferien.
+
+### TEST
+Im Browser die berechneten Hintergrundfarben ausgelesen:
+05.09. alle Zellen `rgb(244,246,247)`; 06.09. Zeile grau, die Zellen »An« und
+»Ab« `rgb(255,205,210)`; Werktage unverändert mit ihrem Zebrastreifen.
+`php -l` auf beiden Dateien.
+
+### NICHT ERREICHT
+Die Farben stehen weiterhin ohne Legende da – die Jahresübersicht hat eine,
+diese Liste nicht. Eigenes Thema, eigener Patch.
+
+
 ## P-2026-09-06-08 zwei-woerter-bekommen-ihr-scharfes-s
 
 ### ANLASS

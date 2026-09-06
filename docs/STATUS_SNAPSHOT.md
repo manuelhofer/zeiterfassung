@@ -18,6 +18,12 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Wochenenden sind auch in der Monatsübersicht zu sehen** (06.09.2026,
+P-2026-09-06-09). PDF und Stundenkonto hinterlegen sie seit jeher, die
+Monatsübersicht nicht – dort half nur die Spalte »Typ«. Dabei fiel auf, dass
+`.zeile-wochenende` im Stylesheet nach `.zelle-manuell` stand und deren
+Markierung geschluckt hätte; die Reihenfolge ist mit korrigiert.
+
 **Zwei Wörter bekommen ihr scharfes s** (06.09.2026, P-2026-09-06-08).
 `Aussendurchmesser` und `Anschliessend` standen sichtbar in der Oberfläche
 und verstießen gegen Abschnitt 7 der Arbeitsregeln.
