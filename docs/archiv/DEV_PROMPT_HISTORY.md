@@ -18,6 +18,46 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-05 terminaluhr-faengt-nicht-mehr-1970-an
+
+### ANLASS
+Beim Durchsehen des Terminals: Der Kopf zeigt bei jedem Seitenaufbau kurz
+`00:00:00 01-01-1970`, bevor das Skript die echte Zeit einsetzt. Der Wert
+stand fest im Markup. Sichtbar ist das bei jedem Klick – auf einem Kiosk, wo
+die Uhr eines der wenigen Dinge ist, auf die jemand schaut. Läuft das Skript
+nicht (Fehler beim Laden, abgeschaltetes JavaScript), bleibt die Anzeige
+dauerhaft auf dem Anfang der Unix-Zeitrechnung.
+
+### EINGELESEN
+- `views/terminal/_layout_top.php` – der Kopf mit `#terminal-uhr`.
+- `public/js/terminal-autologout.js`, `formatZeit()` – wer die Uhr stellt und
+  in welchem Format.
+
+### DATEIEN
+- `views/terminal/_layout_top.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Der erste Seitenaufbau des Terminals liefert im Kopf bereits die richtige
+Uhrzeit; `00:00:00 01-01-1970` kommt im ausgelieferten Markup nicht mehr vor.
+
+### DONE
+- Der Server schreibt `date('H:i:s d-m-Y')` in das Feld. Das Format ist
+  bewusst dasselbe wie in `formatZeit()`, damit beim Übergang auf die
+  laufende Uhr nichts springt.
+
+### TEST
+`curl` auf `terminal.php`: im Markup steht `16:11:15 06-09-2026` statt der
+Nullzeit. Im Browser danach `16:11:26` – das Skript übernimmt weiter wie
+bisher. `php -l`.
+
+### NICHT ERREICHT
+Das Datumsformat bleibt `d-m-Y` (`06-09-2026`). Dass das Terminal damit als
+einzige Stelle im System nicht die deutsche Punktschreibweise benutzt, ist
+ein eigenes Thema und eine Entscheidung – nicht Teil dieses Patches.
+
+
 ## P-2026-09-06-04 vier-masken-passen-aufs-telefon
 
 ### ANLASS

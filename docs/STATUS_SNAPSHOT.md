@@ -18,6 +18,11 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Die Terminaluhr fängt nicht mehr bei 1970 an** (06.09.2026,
+P-2026-09-06-05). Der Kopf des Terminals zeigte bei jedem Seitenaufbau kurz
+`00:00:00 01-01-1970`, bis das Skript die Uhr stellte – und dauerhaft, wenn
+es nicht lief. Jetzt schreibt der Server die Zeit gleich mit.
+
 **Vier Masken passen jetzt aufs Telefon** (06.09.2026, P-2026-09-06-04).
 Gefunden bei einer vollständigen Durchsicht der Oberfläche: Monatsübersicht,
 Tagesansicht, Konfiguration und Rollenliste machten nicht die Tabelle, sondern
