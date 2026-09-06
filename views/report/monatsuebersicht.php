@@ -947,11 +947,38 @@ if (is_array($tageswerte) && $tageswerte !== []) {
         <?php endif; ?>
     </p>
 
+    <?php
+        /**
+         * Eine Dezimalzahl aus der Datenbank deutsch schreiben: `165.40` wird
+         * `165,40`. Hier und nicht im Service, weil der Wert dort als
+         * Rechengroesse gebraucht wird - geschrieben wird er nur an dieser
+         * einen Stelle.
+         *
+         * Leere Werte bleiben leer, alles Nicht-Numerische bleibt unveraendert
+         * stehen (dann sieht man, dass etwas anderes ankam, statt eine 0,00 zu
+         * lesen, die es nie gab).
+         */
+        $deutscheZahl = static function (string $wert): string {
+            $wert = trim($wert);
+            if ($wert === '' || !is_numeric($wert)) {
+                return $wert;
+            }
+
+            return number_format((float)$wert, 2, ',', '');
+        };
+    ?>
+
     <?php if ($monatswerte !== null): ?>
         <p>
-            Sollstunden: <?php echo htmlspecialchars((string)($monatswerte['sollstunden'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>,
-            Iststunden: <?php echo htmlspecialchars((string)($monatswerte['iststunden'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>,
-            Differenz: <?php echo htmlspecialchars((string)($monatswerte['differenzstunden'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+            <?php /* „Summe" und nicht „Iststunden": Der Wert enthaelt neben der
+                    IST-Spalte auch Arzt, Krank, Urlaub, Feiertag und Sonstiges.
+                    Der Block weiter unten nennt ihn ebenso, und daneben steht
+                    dort „Iststunden (IST-Spalte)" fuer eine andere Zahl - beide
+                    „Iststunden" zu nennen hiess, zwei Werte mit einem Wort zu
+                    bezeichnen. */ ?>
+            Sollstunden: <?php echo htmlspecialchars($deutscheZahl((string)($monatswerte['sollstunden'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>,
+            Summe: <?php echo htmlspecialchars($deutscheZahl((string)($monatswerte['iststunden'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>,
+            Differenz: <?php echo htmlspecialchars($deutscheZahl((string)($monatswerte['differenzstunden'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
 
             <?php if ($stundenkontoSaldoText !== ''): ?>
                 <br>
@@ -960,7 +987,7 @@ if (is_array($tageswerte) && $tageswerte !== []) {
 
             <?php if ($urlaubAbzglBfText !== ''): ?>
                 <br>
-                Urlaubstage (abzgl. BF): <strong><?php echo htmlspecialchars($urlaubAbzglBfText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
+                Urlaubstage (abzgl. BF): <strong><?php echo htmlspecialchars($deutscheZahl($urlaubAbzglBfText), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
                 <br>
                 BF (Rest Jahr): <?php echo htmlspecialchars($bfRestArbeitstageText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Arbeitstage
             <?php endif; ?>
@@ -1622,51 +1649,51 @@ if (is_array($tageswerte) && $tageswerte !== []) {
                     <tbody>
                     <tr>
                         <td>Sollstunden</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['sollstunden'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['sollstunden'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Iststunden (IST-Spalte)</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['iststunden'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['iststunden'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Arzt</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['arzt'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['arzt'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Krank LFZ</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['krank_lfz'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['krank_lfz'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Krank KK</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['krank_kk'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['krank_kk'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Urlaub</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['urlaub'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['urlaub'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Kurzarbeit</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['kurzarbeit'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['kurzarbeit'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Feiertag</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['feiertag'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['feiertag'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Sonst</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['sonst'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['sonst'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td><strong>Summen</strong></td>
-                        <td style="text-align: right;"><strong><?php echo htmlspecialchars((string)($monatszusammenfassung['summen'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong></td>
+                        <td style="text-align: right;"><strong><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['summen'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong></td>
                     </tr>
                     <tr>
                         <td>Differenz</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['differenz'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['differenz'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     <tr>
                         <td>Stundenkonto (bis Vormonat)</td>
-                        <td style="text-align: right;"><?php echo htmlspecialchars((string)($monatszusammenfassung['stundenkonto_bis_vormonat'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                        <td style="text-align: right;"><?php echo htmlspecialchars($deutscheZahl((string)($monatszusammenfassung['stundenkonto_bis_vormonat'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     </tr>
                     </tbody>
                 </table>

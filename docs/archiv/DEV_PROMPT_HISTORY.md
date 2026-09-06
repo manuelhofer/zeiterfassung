@@ -18,6 +18,60 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-17 monatsuebersicht-schreibt-zahlen-deutsch
+
+### ANLASS
+Entscheidung zu D-04. Die Kopfzeile der Monatsübersicht gab die Rohwerte aus
+der Datenbank aus – `Sollstunden: 165.40, Iststunden: 40.70` –, während
+dieselben Zahlen im Monats-PDF `165,40` und `40,70` heißen. Beim Nachsehen
+kam ein zweites Problem dazu: Das Wort »Iststunden« stand auf der Seite für
+**zwei verschiedene Zahlen** – in der Kopfzeile für die Gesamtsumme (40,70),
+im Block darunter für die IST-Spalte allein (33,00).
+
+Die dritte Frage aus D-04 – ob die Zahlen überhaupt die berechneten sind –
+hat einen echten Fehler zutage gefördert; der ist in P-2026-09-06-16 (B-107)
+behoben und nicht Teil dieses Patches.
+
+### EINGELESEN
+- `services/ReportService.php`: `$monatswerte['iststunden']` ist
+  `$istSumme` – IST-Spalte **plus** Abwesenheiten, also die Gesamtsumme.
+- `services/PDFService.php`, `formatDez2()` – wie das PDF schreibt.
+- `views/report/monatsuebersicht.php`, Summenblock »wie PDF«.
+
+### DATEIEN
+- `views/report/monatsuebersicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Kopfzeile und Summenblock der Monatsübersicht nennen dieselben Zahlen in
+derselben Schreibweise wie das PDF, und kein Wort steht für zwei
+verschiedene Werte.
+
+### DONE
+- `$deutscheZahl()` in der Maske: `165.40` wird `165,40`. Leere Werte bleiben
+  leer, alles Nicht-Numerische bleibt stehen – dann sieht man, dass etwas
+  anderes ankam, statt eine `0,00` zu lesen, die es nie gab.
+- Angewandt auf die drei Werte der Kopfzeile, auf »Urlaubstage (abzgl. BF)«
+  und auf alle zwölf Zeilen des Summenblocks. Sonst wäre die Kopfzeile
+  deutsch und der Block darunter englisch – schlimmer als vorher.
+- »Iststunden« in der Kopfzeile heißt jetzt **»Summe«**, wie die Zeile
+  »Summen« im Block darunter, der denselben Wert nennt.
+
+### TEST
+Monat mit Abwesenheiten und Kurzarbeit im Browser:
+Kopfzeile `Sollstunden: 165,40, Summe: 41,70, Differenz: -123,70`,
+Summenblock `Sollstunden 165,40 | Iststunden (IST-Spalte) 34,00 | … |
+Summen 41,70 | Differenz -123,70`. Beide Stellen nennen dieselben Zahlen,
+und der Summenblock deckt sich mit dem PDF. `php -l`.
+
+### NICHT ERREICHT
+`BF` bleibt als Abkürzung stehen (»Urlaubstage (abzgl. BF)«, »BF (Rest
+Jahr)«). Sie auszuschreiben hieße, dasselbe im PDF zu tun, sonst laufen die
+beiden Texte auseinander – das ist eine eigene Entscheidung und steht als
+Rest von D-04 im Snapshot.
+
+
 ## P-2026-09-06-16 kurzarbeit-zaehlt-nicht-zweimal
 
 ### ANLASS

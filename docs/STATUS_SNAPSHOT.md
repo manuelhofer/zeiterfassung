@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Die Monatsübersicht schreibt ihre Zahlen deutsch** (06.09.2026,
+P-2026-09-06-17). Kopfzeile und Summenblock benutzen jetzt das Komma wie das
+PDF. Dabei hieß »Iststunden« auf derselben Seite zweierlei – in der Kopfzeile
+die Gesamtsumme, darunter die IST-Spalte; die Kopfzeile sagt jetzt »Summe«.
+
 **Kurzarbeit wurde doppelt gezählt** (06.09.2026, P-2026-09-06-16, B-107).
 Gefunden beim Nachrechnen der Zahlen für D-04: Ein Monat mit 4,00 h
 Kurzarbeit zeigte in der Kopfzeile der Monatsübersicht -124,70, in der
@@ -116,8 +121,9 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
 - **D-03 Seitentitel im Backend** – `views/layout/header.php` setzt für jede
   Maske `<title>Zeiterfassung</title>`. Lesezeichen, Verlauf und Tableiste
   zeigen deshalb überall dasselbe. Das Terminal kennt `$seitenTitel` bereits.
-- **D-04 Zahlen in der Kopfzeile der Monatsübersicht** – `Sollstunden: 176.00`
-  sind die Rohwerte aus der Datenbank, ungeformt. Im PDF steht `176,00`.
+- **D-04 (Rest) Abkürzung `BF`** – »Urlaubstage (abzgl. BF)« und »BF (Rest
+  Jahr)« stehen an drei Stellen ohne Erklärung. Ausschreiben hieße, es auch
+  im PDF zu tun, sonst laufen die Texte auseinander.
 - **D-05 Umlaute im Verlauf** – `docs/arbeitsregeln.md` verlangt sie
   ausdrücklich auch dort, `docs/archiv/DEV_PROMPT_HISTORY.md` ist aber
   durchgängig in `ae/oe/ue/ss` geschrieben. Entweder die Regel oder die Datei
