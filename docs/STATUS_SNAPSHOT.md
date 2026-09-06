@@ -18,6 +18,11 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Die Monatsübersicht erklärt ihre Farben** (06.09.2026, P-2026-09-06-10).
+Rosa, gelb und grau standen ohne Legende da; die Jahresübersicht macht es
+seit jeher vor. Die Legende steht jetzt über der Tabelle, ihr Stil neben den
+Farbregeln in `header.php`.
+
 **Wochenenden sind auch in der Monatsübersicht zu sehen** (06.09.2026,
 P-2026-09-06-09). PDF und Stundenkonto hinterlegen sie seit jeher, die
 Monatsübersicht nicht – dort half nur die Spalte »Typ«. Dabei fiel auf, dass

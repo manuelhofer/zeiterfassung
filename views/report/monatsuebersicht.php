@@ -1163,6 +1163,13 @@ if (is_array($tageswerte) && $tageswerte !== []) {
     <?php if ($tageswerte === []): ?>
         <p>Für diesen Monat liegen noch keine Tageswerte vor.</p>
     <?php else: ?>
+        <div class="bedeutung-legende" aria-label="Legende">
+            <span><i class="bedeutung-swatch manuell"></i> von Hand geändert</span>
+            <span><i class="bedeutung-swatch betriebsferien"></i> Betriebsferien</span>
+            <span><i class="bedeutung-swatch wochenende"></i> Wochenende</span>
+            <span>»roh:« unter einer Zeit ist der ungerundete Wert.</span>
+        </div>
+
         <div class="table-wrap">
         <table>
             <thead>

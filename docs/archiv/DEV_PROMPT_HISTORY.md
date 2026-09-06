@@ -18,6 +18,48 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-10 monatsuebersicht-erklaert-ihre-farben
+
+### ANLASS
+Die Monatsübersicht trägt drei Farben mit Bedeutung – rosa für eine von Hand
+geänderte Zelle, gelb für Betriebsferien, seit P-2026-09-06-09 grau für das
+Wochenende – und erklärt keine davon. Wer eine rosa Zelle sieht, kann es
+nirgends nachlesen. Dass das lösbar ist, zeigt die Jahresübersicht: Sie hat
+seit jeher eine Legende und benennt darin jede ihrer neun Farben.
+
+### EINGELESEN
+- `views/urlaub/jahresuebersicht.php` – Aufbau und Stil ihrer Legende.
+- `views/layout/header.php` – die drei Bedeutungsfarben und der Kommentar,
+  warum sie zentral stehen.
+
+### DATEIEN
+- `views/layout/header.php`
+- `views/report/monatsuebersicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Über der Tagestabelle der Monatsübersicht steht eine Legende, die rosa, gelb
+und grau benennt.
+
+### DONE
+- `.bedeutung-legende` und `.bedeutung-swatch` in `header.php` – direkt neben
+  den Farbregeln, damit Farbe und Erklärung nicht auseinanderlaufen. Die
+  Werte stehen weiterhin nur an einer Stelle je Bedeutung.
+- Legende in der Monatsübersicht über der Tabelle, dazu ein Satz zu »roh:«,
+  der bisher auch nirgends erklärt war.
+
+### TEST
+Seite abgerufen und angesehen: Die Legende steht zwischen Summenzeile und
+Tabelle, die drei Kästchen tragen dieselben Farben wie die Zeilen darunter.
+`php -l` auf beiden Dateien.
+
+### NICHT ERREICHT
+Das Monats-PDF bekommt keine Legende. Es hat dieselben Farben, aber der
+Platz auf einer Seite ist knapp bemessen (`$bottomLimitY`), und die Vorlage
+kennt keine. Wenn, dann als eigene Entscheidung.
+
+
 ## P-2026-09-06-09 wochenende-auch-in-der-monatsuebersicht
 
 ### ANLASS

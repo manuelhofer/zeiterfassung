@@ -888,6 +888,43 @@ if ($hatKonfigurationAdminRecht) {
             background: #ffcdd2;
         }
 
+        /* Legende zu genau diesen drei Farben. Sie steht hier und nicht in der
+           Maske, damit Farbe und Erklaerung nicht auseinanderlaufen koennen -
+           wer oben einen Wert aendert, sieht die Legende daneben. Vorbild ist
+           die Jahresuebersicht, die ihre Farben seit jeher erklaert. */
+        .bedeutung-legende {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin: 0.4rem 0 0.8rem 0;
+            font-size: 0.9rem;
+        }
+
+        .bedeutung-legende span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .bedeutung-swatch {
+            width: 0.9rem;
+            height: 0.9rem;
+            border: 1px solid #b0bec5;
+            display: inline-block;
+        }
+
+        .bedeutung-swatch.wochenende {
+            background: #f4f6f7;
+        }
+
+        .bedeutung-swatch.betriebsferien {
+            background: #fffde7;
+        }
+
+        .bedeutung-swatch.manuell {
+            background: #ffcdd2;
+        }
+
         .wert-fehlt {
             color: #b71c1c;
             font-weight: 700;
