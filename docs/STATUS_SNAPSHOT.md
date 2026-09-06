@@ -18,6 +18,13 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Vier Masken passen jetzt aufs Telefon** (06.09.2026, P-2026-09-06-04).
+Gefunden bei einer vollständigen Durchsicht der Oberfläche: Monatsübersicht,
+Tagesansicht, Konfiguration und Rollenliste machten nicht die Tabelle, sondern
+die ganze Seite waagerecht scrollbar – bei 375 px Fensterbreite war das
+Dokument 867, 799, 912 bzw. 447 px breit. Alle vier sind jetzt genau 375;
+waagerecht scrollt nur noch die Tabelle in ihrer Einfassung.
+
 **Eine stillgelegte Anmeldung ist jetzt wirklich stillgelegt** (05.09.2026,
 P-2026-09-05-02). Gefunden beim Prüfen des Portals, aber älter als dieses:
 Eine offene Sitzung überlebte bisher das Stilllegen **und das Löschen** eines

@@ -44,6 +44,7 @@ $ladefehler    = (bool)($ladefehler ?? false);
             <p>Es sind derzeit keine Konfigurationseinträge vorhanden.</p>
         <?php endif; ?>
     <?php else: ?>
+        <div class="table-wrap">
         <table>
             <thead>
                 <tr>
@@ -81,6 +82,7 @@ $ladefehler    = (bool)($ladefehler ?? false);
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 
     <p class="muted" style="margin-top:0.75rem;">

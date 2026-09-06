@@ -710,6 +710,11 @@ if (is_array($tageswerte) && $tageswerte !== []) {
         display: flex;
         flex-direction: column;
         gap: 0.22rem;
+        /* `min-width: auto` ist die Voreinstellung fuer Flex-Elemente: Das Feld
+           waere nie schmaler geworden als der laengste Mitarbeitername, und die
+           ganze Seite waere auf dem Telefon mitgewachsen. */
+        min-width: 0;
+        max-width: 100%;
     }
 
     .report-filter-check {
@@ -724,6 +729,11 @@ if (is_array($tageswerte) && $tageswerte !== []) {
         display: inline-flex;
         align-items: center;
         gap: 0.25rem;
+        /* Auf dem Telefon ist die Zeile breiter als der Bildschirm, wenn sie
+           sich nur nach ihrem Inhalt richtet - dann scrollt die ganze Seite
+           waagerecht statt nur der Tabelle. */
+        min-width: 0;
+        max-width: 100%;
     }
 
     .report-stepper button {
@@ -738,7 +748,10 @@ if (is_array($tageswerte) && $tageswerte !== []) {
     }
 
     .report-mitarbeiter-stepper select {
-        min-width: 13rem;
+        /* 13rem ist der Wunsch, nicht die Untergrenze: `min-width` haette das
+           Feld auch auf einem 375px-Bildschirm nicht schmaler werden lassen. */
+        flex: 1 1 13rem;
+        min-width: 0;
         max-width: 20rem;
     }
 </style>
@@ -1150,6 +1163,7 @@ if (is_array($tageswerte) && $tageswerte !== []) {
     <?php if ($tageswerte === []): ?>
         <p>Für diesen Monat liegen noch keine Tageswerte vor.</p>
     <?php else: ?>
+        <div class="table-wrap">
         <table>
             <thead>
             <tr>
@@ -1574,6 +1588,7 @@ if (is_array($tageswerte) && $tageswerte !== []) {
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
         <?php if (is_array($monatszusammenfassung)): ?>
             <div class="admin-card" style="margin-top: 12px; max-width: 520px;">
                 <strong>Monatszusammenfassung (wie PDF)</strong>

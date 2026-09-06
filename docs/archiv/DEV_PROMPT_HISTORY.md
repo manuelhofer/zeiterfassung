@@ -18,6 +18,60 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-04 vier-masken-passen-aufs-telefon
+
+### ANLASS
+Beim Durchsehen der Oberfläche auf einem 375 px breiten Bildschirm: Vier
+Masken machen nicht die Tabelle, sondern die **ganze Seite** waagerecht
+scrollbar – Kopfzeile, Navigation und Überschrift wandern mit. Gemessen als
+`document.documentElement.scrollWidth` bei 375 px Fenster: Monatsübersicht
+867, Konfiguration 912, Tagesansicht 799, Rollen 447. Die Vorrichtung dafür
+gibt es längst (`.table-wrap` in `views/layout/header.php`, in 15 anderen
+Masken benutzt) – diese vier hatten sie nur nicht.
+
+### EINGELESEN
+- `views/layout/header.php` – `.table-wrap` samt `min-width: 640px`.
+- Gegensuche: welche Masken eine Tabelle ohne Einfassung haben.
+- Messung je Maske im Browser bei 375 px.
+
+### DATEIEN
+- `views/report/monatsuebersicht.php`
+- `views/zeit/tagesansicht.php`
+- `views/konfiguration/liste.php`
+- `views/rolle/liste.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Bei 375 px Fensterbreite ist `document.documentElement.scrollWidth` auf
+Monatsübersicht, Tagesansicht, Konfiguration und Rollen genau 375 – waagerecht
+scrollt nur noch die Tabelle in ihrer Einfassung.
+
+### DONE
+- Die vier Tabellen in `<div class="table-wrap">` gefasst.
+- Monatsübersicht: `.report-filter-field` und `.report-stepper` bekommen
+  `min-width: 0`, das Mitarbeiterfeld `flex: 1 1 13rem` statt
+  `min-width: 13rem`. Ohne das bleibt ein Flex-Element bei `min-width: auto`
+  so breit wie sein längster Inhalt – hier der längste Mitarbeitername.
+- Tagesansicht: `.zeit-tool-card` bekommt `min-width: 0` (dieselbe Falle, nur
+  als Raster-Element), und die Begründungsfelder mit fester Pixelbreite
+  (320/360) bekommen `max-width: 100%`.
+
+### TEST
+Gemessen im Browser bei 375 px, vorher/nachher:
+Monatsübersicht 867 → 375, Tagesansicht 799 → 375, Konfiguration 912 → 375,
+Rollen 447 → 375; Mitarbeiter und Aufträge waren schon vorher 375 und sind es
+geblieben. Gegenprobe bei 1280 px: Monatsübersicht unverändert (Filterzeile,
+Spaltenbreiten, Zeilenfarben gleich). `php -l` auf allen vier Dateien.
+Serverlog nach dem Klicktest ohne Meldung.
+
+### NICHT ERREICHT
+Die übrigen Masken ohne Einfassung sind nicht angefasst – ihre Tabellen sind
+schmal genug, und eine Einfassung ohne Not ist ein Refactor. `.table-wrap`
+setzt `min-width: 640px` auf die Tabelle; bei den vier hier ist das richtig,
+bei einer dreispaltigen Liste wäre es eine Verschlechterung.
+
+
 ## P-2026-09-06-03 portalmaske-nennt-keine-fremde-firma
 
 ### ANLASS

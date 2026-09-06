@@ -19,6 +19,7 @@ $rollen = $rollen ?? [];
     <?php if (count($rollen) === 0): ?>
         <p>Es sind noch keine Rollen hinterlegt.</p>
     <?php else: ?>
+        <div class="table-wrap">
         <table>
             <thead>
                 <tr>
@@ -49,6 +50,7 @@ $rollen = $rollen ?? [];
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 </section>
 

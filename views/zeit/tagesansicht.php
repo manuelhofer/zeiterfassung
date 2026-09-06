@@ -102,6 +102,10 @@ foreach ($buchungen as $b) {
         background: #fff;
         padding: 0.85rem 1rem;
         max-width: 72rem;
+        /* Als Raster-Element gilt sonst `min-width: auto`: Die Karte waere nie
+           schmaler geworden als ihre laengste Zeile, und auf dem Telefon haette
+           die ganze Seite waagerecht gescrollt statt der Karteninhalt. */
+        min-width: 0;
     }
 
     .zeit-tool-card h3,
@@ -117,6 +121,16 @@ foreach ($buchungen as $b) {
     .zeit-tool-primary {
         border-color: #b7c8d3;
         background: #fbfdff;
+    }
+
+    /* Die Begruendungsfelder tragen feste Pixelbreiten (320/360). Auf einem
+       Telefon sind die breiter als der Bildschirm; `max-width` schlaegt die
+       Inline-Breite und laesst sie mitschrumpfen, ohne sie am grossen
+       Bildschirm zu veraendern. */
+    .zeit-tool-card input[type="text"],
+    .zeit-tool-card textarea {
+        max-width: 100%;
+        box-sizing: border-box;
     }
 </style>
 
@@ -225,6 +239,7 @@ foreach ($buchungen as $b) {
         <p>Für dieses Datum sind keine Buchungen vorhanden.</p>
     <?php else: ?>
 
+        <div class="table-wrap">
         <table>
             <thead>
             <tr>
@@ -301,6 +316,7 @@ foreach ($buchungen as $b) {
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
 
 <?php if ($istAdmin && is_array($editBuchung)):
     $editId = (int)($editBuchung['id'] ?? 0);
