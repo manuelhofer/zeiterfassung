@@ -54,8 +54,7 @@ class KurzarbeitAdminController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, Kurzarbeit zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('Kurzarbeit zu verwalten', 'KURZARBEIT_VERWALTEN');
         return false;
     }
 

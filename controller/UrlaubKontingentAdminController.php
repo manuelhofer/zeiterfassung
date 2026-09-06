@@ -47,8 +47,7 @@ class UrlaubKontingentAdminController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, das Urlaubskontingent zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('das Urlaubskontingent zu verwalten', 'URLAUB_KONTINGENT_VERWALTEN');
         return false;
     }
 
@@ -155,7 +154,12 @@ class UrlaubKontingentAdminController
 
         if ($mitarbeiterId <= 0 || !$this->istValidesJahr($jahr)) {
             http_response_code(400);
-            echo '<p>Ungültige Parameter.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Ungültige Angaben',
+                text: 'Der Aufruf nennt keinen gültigen Mitarbeiter oder kein gültiges Jahr.',
+                status: 400,
+                zurueck: ['?seite=urlaub_kontingent_admin' => 'Zum Urlaubskontingent']
+            );
             return;
         }
 
@@ -267,13 +271,23 @@ class UrlaubKontingentAdminController
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
-            echo '<p>Ungültiger Aufruf.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Ungültiger Aufruf',
+                text: 'Diese Adresse speichert nur abgeschickte Formulare. Über die Adresszeile aufgerufen passiert nichts.',
+                status: 405,
+                zurueck: ['?seite=urlaub_kontingent_admin' => 'Zum Urlaubskontingent']
+            );
             return;
         }
 
         if (!Csrf::istGueltig(self::CSRF_BEREICH)) {
             http_response_code(400);
-            echo '<p>CSRF-Token ungültig. Bitte Seite neu laden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Sitzung abgelaufen',
+                text: 'Das Formular war zu lange offen. Bitte die Seite neu laden und noch einmal speichern – die Eingaben von eben sind dabei verloren.',
+                status: 400,
+                zurueck: ['?seite=urlaub_kontingent_admin' => 'Zum Urlaubskontingent']
+            );
             return;
         }
 

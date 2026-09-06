@@ -52,8 +52,7 @@ class AbteilungAdminController
             }
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Abteilungsstammdaten zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('die Abteilungsstammdaten zu verwalten', 'ABTEILUNG_VERWALTEN');
 
         return false;
     }

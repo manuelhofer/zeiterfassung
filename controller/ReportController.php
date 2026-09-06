@@ -338,11 +338,20 @@ class ReportController
 
         $zielMitarbeiterId = $this->ermittleZielMitarbeiterId();
         if ($zielMitarbeiterId <= 0) {
-            echo '<p>Fehler: Mitarbeiterdaten nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Zu dieser Sitzung lässt sich kein Mitarbeiter mehr laden. Meist ist das Konto inzwischen stillgelegt oder gelöscht worden.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
         if ($zielMitarbeiterId === -1) {
-            echo '<p>Zugriff verweigert: Sie dürfen Monatsreports anderer Mitarbeiter nicht ansehen.</p>';
+            Meldung::zeigeKeinRecht(
+                'die Monatsübersicht anderer Mitarbeiter anzusehen',
+                'REPORT_MONAT_VIEW_ALL',
+                ['?seite=report_monat' => 'Zur eigenen Monatsübersicht']
+            );
             return;
         }
 
@@ -612,12 +621,21 @@ class ReportController
         $zielMitarbeiterId = $this->ermittleZielMitarbeiterId();
         if ($zielMitarbeiterId <= 0) {
             $cleanup();
-            echo '<p>Fehler: Mitarbeiterdaten nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Zu dieser Sitzung lässt sich kein Mitarbeiter mehr laden. Meist ist das Konto inzwischen stillgelegt oder gelöscht worden.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
         if ($zielMitarbeiterId === -1) {
             $cleanup();
-            echo '<p>Zugriff verweigert: Sie dürfen Monatsreports anderer Mitarbeiter nicht als PDF erzeugen.</p>';
+            Meldung::zeigeKeinRecht(
+                'das Monats-PDF anderer Mitarbeiter zu erzeugen',
+                'REPORT_MONAT_VIEW_ALL',
+                ['?seite=report_monat' => 'Zur eigenen Monatsübersicht']
+            );
             return;
         }
 
@@ -627,7 +645,15 @@ class ReportController
         $cleanup();
 
         if ($pdfInhalt === '') {
-            echo '<p>PDF konnte nicht erzeugt werden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'PDF konnte nicht erzeugt werden',
+                text: 'Die Erzeugung lieferte eine leere Datei zurück. Die Einzelheiten stehen im System-Log.',
+                status: 500,
+                zurueck: [
+                    '?seite=report_monat' => 'Zur Monatsübersicht',
+                    '?seite=audit_logs' => 'Zum System-Log',
+                ]
+            );
             return;
         }
 
@@ -754,7 +780,11 @@ class ReportController
 
         if (!$this->hatReportMonatExportAllRecht()) {
             $cleanup();
-            echo '<p>Zugriff verweigert: Sie dürfen keinen Sammel-Export erzeugen.</p>';
+            Meldung::zeigeKeinRecht(
+                'einen Sammel-Export aller Monats-PDFs zu erzeugen',
+                'REPORT_MONAT_EXPORT_ALL',
+                ['?seite=report_monat' => 'Zur Monatsübersicht']
+            );
             return;
         }
 
@@ -767,14 +797,25 @@ class ReportController
 
         if (!is_array($alle) || empty($alle)) {
             $cleanup();
-            echo '<p>Keine aktiven Mitarbeiter gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Nichts zu exportieren',
+                text: 'Es gibt keinen aktiven Mitarbeiter, für den ein Monats-PDF erzeugt werden könnte.',
+                status: 404,
+                zurueck: ['?seite=mitarbeiter_admin' => 'Zur Mitarbeiterverwaltung'],
+                art: 'hinweis'
+            );
             return;
         }
 
         $tmpZip = tempnam(sys_get_temp_dir(), 'monatszip_');
         if ($tmpZip === false) {
             $cleanup();
-            echo '<p>ZIP konnte nicht vorbereitet werden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Sammel-Export fehlgeschlagen',
+                text: 'Für das ZIP ließ sich keine Zwischendatei anlegen. Meist fehlt Platz oder das Schreibrecht im temporären Verzeichnis des Servers.',
+                status: 500,
+                zurueck: ['?seite=report_monat' => 'Zur Monatsübersicht']
+            );
             return;
         }
 
@@ -783,7 +824,15 @@ class ReportController
         if ($ok !== true) {
             @unlink($tmpZip);
             $cleanup();
-            echo '<p>ZIP konnte nicht geöffnet werden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Sammel-Export fehlgeschlagen',
+                text: 'Die Zwischendatei für das ZIP ließ sich nicht öffnen. Die Einzelheiten stehen im System-Log.',
+                status: 500,
+                zurueck: [
+                    '?seite=report_monat' => 'Zur Monatsübersicht',
+                    '?seite=audit_logs' => 'Zum System-Log',
+                ]
+            );
             return;
         }
 
@@ -822,7 +871,15 @@ class ReportController
 
         if ($anzahl <= 0) {
             @unlink($tmpZip);
-            echo '<p>Keine PDFs konnten erzeugt werden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Sammel-Export leer',
+                text: 'Für keinen der Mitarbeiter ließ sich ein Monats-PDF erzeugen. Die Einzelheiten stehen im System-Log.',
+                status: 500,
+                zurueck: [
+                    '?seite=report_monat' => 'Zur Monatsübersicht',
+                    '?seite=audit_logs' => 'Zum System-Log',
+                ]
+            );
             return;
         }
 

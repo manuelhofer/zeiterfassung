@@ -18,6 +18,95 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-19 fehlerseiten-mit-ausgang
+
+### ANLASS
+Entscheidung zu D-02, mit der Auflage, vorher zu prüfen, wofür jede Stelle da
+ist. 47 Stellen in den Controllern antworteten mit einem nackten
+`echo '<p>…</p>'`: kein Kopf, keine Navigation, kein Weg zurück. Wer einem
+Verweis folgte, den er nicht öffnen darf, sah eine weiße Seite mit einem Satz
+in der Standardschrift des Browsers und kam nur mit dem Zurück-Knopf wieder
+heraus.
+
+### EINGELESEN
+Alle 47 Stellen einzeln angesehen. Fünf Gruppen, mit unterschiedlichen
+Folgen für die Umsetzung:
+
+1. **Rechteverweigerung (16 Stellen, meist mit `http_response_code(403)`).**
+   Der Fall, den ein normaler Anwender wirklich trifft. Der zugehörige
+   Rechtecode stand jeweils ein paar Zeilen darüber im `hatRecht(...)` und
+   gehört in die Meldung – sonst hat weder der Anwender noch der, den er
+   fragt, eine Antwort auf »warum darf ich das nicht«.
+2. **»Bitte melden Sie sich zuerst an« (3 Stellen).** Praktisch unerreichbar:
+   `public/index.php` leitet Nichtangemeldete schon vor dem Controller zur
+   Anmeldung. Sie bleiben als Sicherheitsnetz stehen, bekommen aber dieselbe
+   Behandlung.
+3. **Ungültiger Aufruf / nur POST (5 Stellen).** Entsteht durch Basteln an
+   der Adresszeile oder ein zu lange offenes Formular.
+4. **Nicht gefunden / unvollständige Daten (6 Stellen).**
+5. **Fehlgeschlagene Erzeugung von PDF und ZIP (10 Stellen im
+   `ReportController`, eine im `SmokeTestController`).** Hier lag die
+   eigentliche Falle: Ein zweiter Seitenkopf hinter bereits gesendeten
+   PDF-Kopfzeilen wäre Unfug. Nachgesehen: Im `ReportController` laufen alle
+   Fehlerwege **vor** dem Senden der Kopfzeilen und rufen zuvor `$cleanup()`
+   auf, dort ist eine Seite also richtig. Der Fall im `SmokeTestController`
+   kann die Ausnahme auch aus `sendePdfInline()` bekommen – deshalb hat
+   `Meldung::zeige()` einen `headers_sent()`-Notausgang, der dann auf den
+   nackten Satz zurückfällt.
+
+Vorbild für die Seite selbst: `views/arbeitsschritt_katalog/kein_recht.php` –
+eine Maske, die das seit jeher richtig macht.
+
+### DATEIEN
+- `core/Meldung.php` (neu)
+- `views/layout/meldung.php` (neu)
+- 17 Controller
+
+### AKZEPTANZKRITERIUM
+Ein Mitarbeiter ohne Verwaltungsrechte, der `?seite=mitarbeiter_admin`
+aufruft, bekommt eine vollständige Seite mit Navigation, der Überschrift
+»Keine Berechtigung«, dem benötigten Rechtecode und einem Verweis zum
+Dashboard – bei HTTP-Status 403.
+
+### DONE
+- `Meldung::zeige()` rendert die Seite; `Meldung::zeigeKeinRecht()` ist die
+  Kurzform für den häufigsten Fall und nennt Rechtecode und Fundort
+  (»Mitarbeiter → Rollen & Rechte«).
+- Alle 47 Stellen umgestellt. Die Texte sagen jetzt nicht nur **dass** etwas
+  nicht geht, sondern **warum**: »Diese Adresse speichert nur abgeschickte
+  Formulare«, »Das Formular war zu lange offen … die Eingaben von eben sind
+  dabei verloren«, »Meist ist das Konto inzwischen stillgelegt«.
+- Jede Seite führt weiter, meist zur passenden Liste, bei Fehlern zusätzlich
+  zum System-Log.
+- Bewusst **keine** gemeinsame Controller-Oberklasse: Die Controller sind
+  flach, eine einzuführen wäre ein Umbau von zwanzig Dateien für einen Satz
+  Text. Eine statische Klasse neben `Csrf` und `Logger` passt zum Haus.
+
+### TEST
+- Mitarbeiter ohne Rechte angelegt und angemeldet: `mitarbeiter_admin`,
+  `feiertag_admin`, `rollen_admin`, `queue_admin`, `portal_admin`,
+  `konfiguration_admin` antworten mit 403 und der Überschrift »Keine
+  Berechtigung«; `report_monat` bleibt erlaubt (200). Seite im Browser
+  angesehen: Kopf, Navigation nur mit den erlaubten Reitern, Meldung im roten
+  Kasten, Rechtecode darunter, Knopf »Zum Dashboard«.
+- Die Sackgassen als Angemeldeter: `feiertag_admin_bearbeiten` 404 »Feiertag
+  nicht gefunden«, `feiertag_admin_speichern` 405 »Ungültiger Aufruf«,
+  `betriebsferien_admin_speichern` 405, `urlaub_kontingent_admin_bearbeiten`
+  400 »Ungültige Angaben«, `terminal_admin_toggle` 405 – alle als
+  vollständige Seite (rund 27 kB statt 26 Byte) mit passendem Tab-Titel.
+- **Gegenprobe, dass die Erfolgswege unberührt sind:** Monats-PDF weiterhin
+  `200 application/pdf` und eine gültige PDF-Datei; Sammel-Export weiterhin
+  `200 application/zip` mit fünf PDFs darin. Alle 73 Routen ohne
+  unerwarteten Status, kein PHP-Hinweis im Serverlog.
+- Fachlogik-Prüfskript: 54 von 54. `php -l` auf allen 19 Dateien.
+
+### NICHT ERREICHT
+Die drei »Bitte melden Sie sich zuerst an«-Stellen bleiben unerreichbarer
+Code. Sie zu entfernen wäre richtig aufzuräumen, aber ein eigener Patch – und
+einer, bei dem man sehr sicher sein muss, dass der Router die Prüfung wirklich
+in jedem Fall vorher macht.
+
+
 ## P-2026-09-06-18 jede-maske-hat-ihren-titel
 
 ### ANLASS

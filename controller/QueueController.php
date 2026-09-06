@@ -287,8 +287,7 @@ class QueueController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Offline-Queue anzuzeigen.</p>';
+        Meldung::zeigeKeinRecht('die Offline-Queue anzusehen', 'QUEUE_VERWALTEN');
 
         return false;
     }

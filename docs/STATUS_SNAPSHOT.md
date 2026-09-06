@@ -1,5 +1,12 @@
 ## Nächster Schritt (konkret)
 
+**Fehlerseiten haben einen Ausgang** (06.09.2026, P-2026-09-06-19). Alle 47
+Stellen, die mit einem nackten `<p>…</p>` antworteten, liefern jetzt eine
+vollständige Seite: Kopf, Navigation, Überschrift, ein Satz, der die Lage
+erklärt, und ein Weg weiter. Bei fehlendem Recht steht der Rechtecode dabei
+und wo er vergeben wird. `Meldung::zeige()` und `views/layout/meldung.php`
+sind der Ort dafür.
+
 **Jede Maske hat ihren Titel** (06.09.2026, P-2026-09-06-18). Das Backend
 hieß im Browser-Tab überall »Zeiterfassung«; jetzt steht dort, was die Maske
 ist. `header.php` nimmt dafür ein optionales `$seitenTitel` an, wie das
@@ -118,11 +125,6 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
-- **D-02 Fehlerseiten ohne Rahmen** – rund 48 Stellen in den Controllern
-  antworten mit einem nackten `<p>…</p>` ohne Kopf, Navigation und Rückweg,
-  darunter jede Rechteverweigerung (`grep -rn "echo '<p>" controller`). Wer
-  einen Verweis öffnet, den er nicht öffnen darf, landet auf einer weißen
-  Seite mit einem Satz. Offen ist der Umfang: nur die Rechtefälle oder alle.
 - **D-04 (Rest) Abkürzung `BF`** – »Urlaubstage (abzgl. BF)« und »BF (Rest
   Jahr)« stehen an drei Stellen ohne Erklärung. Ausschreiben hieße, es auch
   im PDF zu tun, sonst laufen die Texte auseinander.

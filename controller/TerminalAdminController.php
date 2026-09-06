@@ -57,8 +57,7 @@ class TerminalAdminController
             }
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Terminalverwaltung zu nutzen.</p>';
+        Meldung::zeigeKeinRecht('die Terminalverwaltung zu nutzen', 'TERMINAL_VERWALTEN');
 
         return false;
     }
@@ -139,7 +138,12 @@ class TerminalAdminController
 
         if ((string)($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             http_response_code(405);
-            echo '<p>Ungültige Anfrage (nur POST erlaubt).</p>';
+            Meldung::zeige(
+                ueberschrift: 'Ungültiger Aufruf',
+                text: 'Diese Adresse ändert etwas und nimmt deshalb nur abgeschickte Formulare an. Über die Adresszeile aufgerufen passiert nichts.',
+                status: 405,
+                zurueck: ['?seite=terminal_admin' => 'Zur Terminalverwaltung']
+            );
             return;
         }
 

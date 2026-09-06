@@ -57,7 +57,13 @@ class MitarbeiterAdminController
     private function pruefeZugriff(): bool
     {
         if (!$this->authService->istAngemeldet()) {
-            echo '<p>Bitte melden Sie sich zuerst im Backend an.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Nicht angemeldet',
+                text: 'Bitte melden Sie sich zuerst im Backend an.',
+                status: 401,
+                zurueck: ['?seite=login' => 'Zur Anmeldung'],
+                art: 'hinweis'
+            );
             return false;
         }
 
@@ -78,8 +84,7 @@ class MitarbeiterAdminController
             }
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Mitarbeiterverwaltung zu nutzen.</p>';
+        Meldung::zeigeKeinRecht('die Mitarbeiterverwaltung zu nutzen', 'MITARBEITER_VERWALTEN');
 
         return false;
     }

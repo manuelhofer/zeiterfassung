@@ -44,8 +44,7 @@ class KonfigurationController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Konfiguration zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('die Konfiguration zu verwalten', 'KONFIGURATION_VERWALTEN');
         return false;
     }
 
@@ -77,8 +76,7 @@ class KonfigurationController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, Krankzeiten zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('Krankzeiten zu verwalten', 'KRANKZEITRAUM_VERWALTEN');
         return false;
     }
 
@@ -110,8 +108,7 @@ class KonfigurationController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, Pausenregeln zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('Pausenregeln zu verwalten', 'PAUSENREGELN_VERWALTEN');
         return false;
     }
 

@@ -396,7 +396,12 @@ class UrlaubController
 
         $mitarbeiter = $this->authService->holeAngemeldetenMitarbeiter();
         if ($mitarbeiter === null || !isset($mitarbeiter['id'])) {
-            echo '<p>Fehler: Mitarbeiterdaten nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Zu dieser Sitzung lässt sich kein Mitarbeiter mehr laden. Meist ist das Konto inzwischen stillgelegt oder gelöscht worden.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
 
@@ -1134,14 +1139,24 @@ class UrlaubController
         $mitarbeiter = $this->authService->holeAngemeldetenMitarbeiter();
         if ($mitarbeiter === null || !isset($mitarbeiter['id'])) {
             http_response_code(403);
-            echo '<p>Fehler: Mitarbeiterdaten nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Zu dieser Sitzung lässt sich kein Mitarbeiter mehr laden. Meist ist das Konto inzwischen stillgelegt oder gelöscht worden.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
 
         $actorId = (int)$mitarbeiter['id'];
         if ($actorId <= 0) {
             http_response_code(403);
-            echo '<p>Fehler: Ungültige Mitarbeiter-ID.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Die Sitzung nennt keine gültige Mitarbeiternummer.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
 
@@ -1370,14 +1385,24 @@ class UrlaubController
         $mitarbeiter = $this->authService->holeAngemeldetenMitarbeiter();
         if ($mitarbeiter === null || !isset($mitarbeiter['id'])) {
             http_response_code(403);
-            echo '<p>Fehler: Mitarbeiterdaten nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Zu dieser Sitzung lässt sich kein Mitarbeiter mehr laden. Meist ist das Konto inzwischen stillgelegt oder gelöscht worden.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
 
         $genehmigerId = (int)$mitarbeiter['id'];
         if ($genehmigerId <= 0) {
             http_response_code(403);
-            echo '<p>Fehler: Ungültige Mitarbeiter-ID.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Anmeldung nicht mehr gültig',
+                text: 'Die Sitzung nennt keine gültige Mitarbeiternummer.',
+                status: 403,
+                zurueck: ['?seite=logout' => 'Abmelden und neu anmelden']
+            );
             return;
         }
 

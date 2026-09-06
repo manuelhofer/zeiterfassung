@@ -52,8 +52,7 @@ class BetriebsferienAdminController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Betriebsferien zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('die Betriebsferien zu verwalten', 'BETRIEBSFERIEN_VERWALTEN');
         return false;
     }
 
@@ -164,7 +163,12 @@ class BetriebsferienAdminController
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            echo '<p>Ungültiger Aufruf.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Ungültiger Aufruf',
+                text: 'Diese Adresse speichert nur abgeschickte Formulare. Über die Adresszeile aufgerufen passiert nichts.',
+                status: 405,
+                zurueck: ['?seite=betriebsferien_admin' => 'Zu den Betriebsferien']
+            );
             return;
         }
 

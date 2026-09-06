@@ -343,8 +343,7 @@ class PortalAdminController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, das Mitarbeiterportal zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('das Mitarbeiterportal zu verwalten', 'PORTAL_VERWALTEN');
         return false;
     }
 

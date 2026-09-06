@@ -47,8 +47,7 @@ class MaschineAdminController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Maschinenstammdaten zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('die Maschinenstammdaten zu verwalten', 'MASCHINEN_VERWALTEN');
         return false;
     }
 

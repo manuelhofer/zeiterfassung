@@ -46,8 +46,7 @@ class ZeitRundungsregelAdminController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, Rundungsregeln zu verwalten.</p>';
+        Meldung::zeigeKeinRecht('Rundungsregeln zu verwalten', 'ZEIT_RUNDUNGSREGELN_VERWALTEN');
         return false;
     }
 

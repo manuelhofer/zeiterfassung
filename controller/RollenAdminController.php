@@ -30,7 +30,13 @@ class RollenAdminController
     private function pruefeZugriff(): bool
     {
         if (!$this->authService->istAngemeldet()) {
-            echo '<p>Bitte melden Sie sich zuerst an.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Nicht angemeldet',
+                text: 'Bitte melden Sie sich zuerst an.',
+                status: 401,
+                zurueck: ['?seite=login' => 'Zur Anmeldung'],
+                art: 'hinweis'
+            );
             return false;
         }
 
@@ -51,8 +57,7 @@ class RollenAdminController
             }
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Rollenverwaltung zu nutzen.</p>';
+        Meldung::zeigeKeinRecht('die Rollenverwaltung zu nutzen', 'ROLLEN_RECHTE_VERWALTEN');
 
         return false;
     }

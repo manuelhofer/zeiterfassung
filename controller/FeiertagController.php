@@ -35,7 +35,13 @@ class FeiertagController
     private function pruefeZugriff(): bool
     {
         if (!$this->authService->istAngemeldet()) {
-            echo '<p>Bitte melden Sie sich zuerst im Backend an.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Nicht angemeldet',
+                text: 'Bitte melden Sie sich zuerst im Backend an.',
+                status: 401,
+                zurueck: ['?seite=login' => 'Zur Anmeldung'],
+                art: 'hinweis'
+            );
             return false;
         }
 
@@ -56,8 +62,7 @@ class FeiertagController
             }
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung, die Feiertagsverwaltung zu nutzen.</p>';
+        Meldung::zeigeKeinRecht('die Feiertagsverwaltung zu nutzen', 'FEIERTAGE_VERWALTEN');
 
         return false;
     }
@@ -115,7 +120,12 @@ class FeiertagController
 
         $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
         if ($id <= 0) {
-            echo '<p>Feiertag wurde nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Feiertag nicht gefunden',
+                text: 'Der Aufruf enthielt keine gültige Feiertags-Nummer.',
+                status: 404,
+                zurueck: ['?seite=feiertag_admin' => 'Zur Feiertagsliste']
+            );
             return;
         }
 
@@ -131,7 +141,12 @@ class FeiertagController
         }
 
         if ($feiertag === null) {
-            echo '<p>Feiertag wurde nicht gefunden.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Feiertag nicht gefunden',
+                text: 'Zu dieser Nummer gibt es keinen Feiertag – möglicherweise wurde er inzwischen gelöscht.',
+                status: 404,
+                zurueck: ['?seite=feiertag_admin' => 'Zur Feiertagsliste']
+            );
             return;
         }
 
@@ -152,12 +167,22 @@ class FeiertagController
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            echo '<p>Ungültiger Aufruf.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Ungültiger Aufruf',
+                text: 'Diese Seite speichert nur abgeschickte Formulare. Ein direkter Aufruf über die Adresszeile führt hierher.',
+                status: 405,
+                zurueck: ['?seite=feiertag_admin' => 'Zur Feiertagsliste']
+            );
             return;
         }
 
         if (!Csrf::istGueltig(self::CSRF_BEREICH)) {
-            echo '<p>Die Sitzung ist abgelaufen. Bitte die Seite neu laden und erneut speichern.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Sitzung abgelaufen',
+                text: 'Das Formular war zu lange offen. Bitte die Seite neu laden und noch einmal speichern – die Eingaben von eben sind dabei verloren.',
+                status: 400,
+                zurueck: ['?seite=feiertag_admin' => 'Zur Feiertagsliste']
+            );
             return;
         }
 
@@ -170,7 +195,12 @@ class FeiertagController
         $istBetriebsfrei = isset($_POST['ist_betriebsfrei']) && $_POST['ist_betriebsfrei'] === '1';
 
         if ($id <= 0 || trim($name) === '') {
-            echo '<p>Die übermittelten Daten sind unvollständig.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Angaben unvollständig',
+                text: 'Es fehlt die Feiertags-Nummer oder der Name. Beides ist zum Speichern nötig.',
+                status: 400,
+                zurueck: ['?seite=feiertag_admin' => 'Zur Feiertagsliste']
+            );
             return;
         }
 
@@ -187,7 +217,15 @@ class FeiertagController
                 'id'        => $id,
                 'exception' => $e->getMessage(),
             ], null, null, 'feiertag');
-            echo '<p>Beim Speichern des Feiertags ist ein Fehler aufgetreten.</p>';
+            Meldung::zeige(
+                ueberschrift: 'Speichern fehlgeschlagen',
+                text: 'Der Feiertag konnte nicht gespeichert werden. Die Einzelheiten stehen im System-Log.',
+                status: 500,
+                zurueck: [
+                    '?seite=feiertag_admin' => 'Zur Feiertagsliste',
+                    '?seite=audit_logs' => 'Zum System-Log',
+                ]
+            );
             return;
         }
 

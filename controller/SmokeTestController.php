@@ -54,8 +54,10 @@ class SmokeTestController
             return true;
         }
 
-        http_response_code(403);
-        echo '<p>Sie haben keine Berechtigung für den Smoke-Test.</p>';
+        Meldung::zeigeKeinRecht(
+            'den Smoke-Test zu benutzen',
+            'KONFIGURATION_VERWALTEN, MITARBEITER_VERWALTEN, ROLLEN_RECHTE_VERWALTEN oder REPORTS_ANSEHEN_ALLE'
+        );
         return false;
     }
 
@@ -1855,8 +1857,16 @@ class SmokeTestController
                 $fn = 'smoke_synth_' . $jahr . '_' . sprintf('%02d', $monat) . '.pdf';
                 $this->sendePdfInline($pdf, $fn);
             } catch (\Throwable $e) {
-                http_response_code(500);
-                echo '<p>Synth-PDF konnte nicht erzeugt werden: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+                // `Meldung::zeige()` faellt selbst auf den nackten Satz zurueck,
+                // falls die Ausnahme erst in `sendePdfInline()` auftrat - dann
+                // sind die PDF-Kopfzeilen schon draussen und ein zweiter
+                // Seitenkopf waere Unfug.
+                Meldung::zeige(
+                    ueberschrift: 'Synth-PDF konnte nicht erzeugt werden',
+                    text: $e->getMessage(),
+                    status: 500,
+                    zurueck: ['?seite=smoke_test' => 'Zurück zum Smoke-Test']
+                );
             }
             return;
         }
