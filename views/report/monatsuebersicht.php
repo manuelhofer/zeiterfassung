@@ -960,7 +960,7 @@ if (is_array($tageswerte) && $tageswerte !== []) {
 
             <?php if ($urlaubAbzglBfText !== ''): ?>
                 <br>
-                Urlaubtage (abzgl. BF): <strong><?php echo htmlspecialchars($urlaubAbzglBfText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
+                Urlaubstage (abzgl. BF): <strong><?php echo htmlspecialchars($urlaubAbzglBfText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
                 <br>
                 BF (Rest Jahr): <?php echo htmlspecialchars($bfRestArbeitstageText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Arbeitstage
             <?php endif; ?>

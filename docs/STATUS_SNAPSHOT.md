@@ -18,6 +18,11 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**`Urlaubstage` statt `Urlaubtage`** (06.09.2026, P-2026-09-06-06). Der
+Schreibfehler stand in der Summenzeile des Monats-PDF und in der
+Monatsübersicht; die Papiervorlage kennt die Zeile nicht, sie ist eine eigene
+Ergänzung.
+
 **Die Terminaluhr fängt nicht mehr bei 1970 an** (06.09.2026,
 P-2026-09-06-05). Der Kopf des Terminals zeigte bei jedem Seitenaufbau kurz
 `00:00:00 01-01-1970`, bis das Skript die Uhr stellte – und dauerhaft, wenn

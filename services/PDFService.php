@@ -980,7 +980,7 @@ class PDFService
 
         // Urlaubstage (abzgl. BF) + Betriebsferien (Rest Jahr).
         // Hinweis: UrlaubService berechnet den Jahres-Resturlaub bereits inkl. Betriebsferien (Zwangsurlaub).
-        // Daher ist `verbleibend` hier bereits "Urlaubtage (abzgl. BF)".
+        // Daher ist `verbleibend` hier bereits "Urlaubstage (abzgl. BF)".
         $urlaubAbzglBfText = '';
         $bfRestArbeitstageText = '';
         if (is_array($monatswerte)) {
@@ -1334,7 +1334,7 @@ class PDFService
                 $freieUnterkante = 80.0;
                 $sumBlockHoehe = max((count($sumLines) - 1) * $sumLineH, $sumLineH);
                 $rightLines = ($urlaubAbzglBfText !== '') ? [
-                    ['Urlaubtage (abzgl. BF)', $urlaubAbzglBfText],
+                    ['Urlaubstage (abzgl. BF)', $urlaubAbzglBfText],
                     ['BF (Rest Jahr)', $bfRestArbeitstageText],
                 ] : [];
                 $rightBlockHoehe = ($rightLines !== []) ? max((count($rightLines) - 1) * $sumLineH, $sumLineH) : 0.0;

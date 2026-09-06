@@ -18,6 +18,46 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-06 urlaubstage-mit-fugen-s
+
+### ANLASS
+Im Monats-PDF und in der Monatsübersicht stand `Urlaubtage (abzgl. BF)`.
+Richtig ist `Urlaubstage` – das Fugen-s fehlte. Das PDF ist das Dokument, das
+den Betrieb verlässt; ein Rechtschreibfehler steht dort dauerhaft. Gegenprobe
+in `docs/vorlageausgabezeiten.pdf`: Die Vorlage kennt diese Zeile gar nicht,
+sie ist eine eigene Ergänzung – die Schreibweise stammt also nicht von dort
+und darf korrigiert werden.
+
+### EINGELESEN
+- Gegensuche nach `Urlaubtage` über alle PHP-Dateien: drei Fundstellen
+  (Summenzeile im PDF, Zeile in der Monatsübersicht, ein Kommentar).
+- `docs/vorlageausgabezeiten.pdf` als Papiervorlage.
+
+### DATEIEN
+- `services/PDFService.php`
+- `views/report/monatsuebersicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Im Monats-PDF und in der Monatsübersicht steht `Urlaubstage (abzgl. BF)`, und
+`Urlaubtage` kommt im Programm nicht mehr vor.
+
+### DONE
+- Beide sichtbaren Stellen und den Kommentar daneben korrigiert.
+
+### TEST
+Monats-PDF für 09/2026 neu erzeugt und mit `pdftotext` gelesen:
+`Urlaubstage (abzgl. BF) 10,00`. In der Monatsübersicht dasselbe.
+Gegensuche nach `Urlaubtage`: kein Treffer mehr außerhalb des Verlaufs.
+`php -l` auf beiden Dateien.
+
+### NICHT ERREICHT
+`BF` bleibt unaufgelöst – die Abkürzung steht an drei Stellen ohne Erklärung
+(Monatsübersicht, PDF, eigene Urlaubsanträge). Das ist eine Textentscheidung
+und kein Schreibfehler, deshalb hier nicht mitgemacht.
+
+
 ## P-2026-09-06-05 terminaluhr-faengt-nicht-mehr-1970-an
 
 ### ANLASS
