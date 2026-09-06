@@ -2314,14 +2314,17 @@ class ReportService
             return $mitVorzeichen ? sprintf('%+.2f', $stunden) : sprintf('%.2f', $stunden);
         };
 
-        $sumAllMinuten = $sumIstMinuten
-            + $sumArztMinuten
-            + $sumKrankLfzMinuten
-            + $sumKrankKkMinuten
-            + $sumUrlaubMinuten
-            + $sumKurzarbeitMinuten
-            + $sumFeiertagMinuten
-            + $sumSonstMinuten;
+        // Kurzarbeit gehoert NICHT in diese Summe (B-038,
+        // `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt zu Kurzarbeit):
+        // Sie reduziert oben bereits das Soll. Wer sie hier zusaetzlich als
+        // geleistete Zeit gutschreibt, zaehlt sie zweimal - jede
+        // Kurzarbeitsstunde verbessert die Differenz dann um zwei Stunden.
+        //
+        // Deshalb steht hier dieselbe Summe, die weiter oben schon als
+        // `$istSummeMinutenGesamt` gebildet wurde, und nicht eine zweite
+        // Aufzaehlung daneben: Zwei Listen driften auseinander, genau das war
+        // der Fehler.
+        $sumAllMinuten = $istSummeMinutenGesamt;
 
         $sollMinuten = 0;
         if (is_array($monatswerte)) {

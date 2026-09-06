@@ -18,6 +18,91 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-16 kurzarbeit-zaehlt-nicht-zweimal
+
+### ANLASS
+Beim Prüfen der Zahlen für D-04 (»sind das wirklich die berechneten Werte?«)
+zeigte dieselbe Seite zwei verschiedene Ergebnisse. Ein Monat mit 4,00 h
+Kurzarbeit:
+
+| Stelle | Summen | Differenz |
+| --- | --- | --- |
+| Kopfzeile der Monatsübersicht | 40,70 | **-124,70** |
+| Monatszusammenfassung daneben | 44,70 | **-120,70** |
+| Monats-PDF | 44,70 | **-120,70** |
+
+`docs/fachregeln/auswertung_und_pdf.md` sagt eindeutig: **»Kurzarbeit zählt
+nicht als IST. Sie reduziert das Soll (B-038).«** Genau das passierte auch –
+das Soll sank von 169,40 auf 165,40. Zusätzlich schrieben Zusammenfassung und
+PDF die vier Stunden aber noch einmal auf die Habenseite. Jede
+Kurzarbeitsstunde verbesserte die Differenz damit um zwei Stunden statt um
+eine. Die richtige Zahl stand in der Kopfzeile, die falsche im PDF – also in
+dem Dokument, das den Betrieb verlässt.
+
+B-038 war 2026-01-05 schon einmal behoben worden, aber nur in der Kopfzeile;
+der zweite und der dritte Rechenweg blieben, wie sie waren. Ein Prüffall
+dazu gab es nicht.
+
+### EINGELESEN
+- `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt zu Kurzarbeit (B-038).
+- `services/ReportService.php`: `$istSummeMinutenGesamt` (ohne Kurzarbeit,
+  richtig) gegen `$sumAllMinuten` (mit Kurzarbeit, falsch) – zwei Listen
+  derselben Posten, ein paar hundert Zeilen auseinander.
+- `services/PDFService.php`, `$sumAll` – dieselbe Aufzählung ein drittes Mal.
+- `scripts/dev/faelle/` – kein Fall zu Kurzarbeit vorhanden.
+
+### DATEIEN
+- `services/ReportService.php`
+- `services/PDFService.php`
+- `scripts/dev/faelle/05_kurzarbeit.php` (neu)
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+In einem Monat mit Kurzarbeit nennen Kopfzeile, Monatszusammenfassung und
+Monats-PDF dieselbe Differenz.
+
+### DONE
+- `ReportService`: `$sumAllMinuten` ist jetzt `$istSummeMinutenGesamt` – nicht
+  eine zweite Aufzählung ohne Kurzarbeit, sondern derselbe Wert. Zwei Listen
+  driften auseinander; genau das war passiert.
+- `PDFService`: `$sumKurzarbeit` fällt aus `$sumAll` heraus. Die Zeile
+  `Kurzarbeitsstunden` im Summenblock bleibt – sie weist die Stunden aus,
+  ohne sie zu verrechnen.
+- Neuer Prüffall `05_kurzarbeit.php` (Arbeitsregeln, Abschnitt 5).
+
+### TEST
+Der Prüffall rechnet denselben Monat zweimal – ohne und mit einem
+Kurzarbeitstag – und prüft die Änderung statt geratener Absolutwerte:
+Summen unverändert, Soll um genau die Kurzarbeitsstunden kleiner, Differenz
+um genau diese Stunden besser (nicht um das Doppelte), und in beiden Läufen
+`Differenz = Summen - Soll`. 8 Fälle, alle grün; das Skript steht bei 54 von
+54.
+
+**Gegenprobe, dass der Fall auch anschlägt:** Mit der alten Rechnung
+(`$sumAllMinuten = $istSummeMinutenGesamt + $sumKurzarbeitMinuten`) fallen
+genau zwei Fälle um – »Summen bleiben unverändert« (7,5 gegen 11,5) und
+»Differenz einfach, nicht doppelt« (-172,5 gegen -168,5). Ein Fall, der den
+Fehler nicht findet, ist keiner.
+
+Dazu am Bildschirm nachgesehen: Monats-PDF für den Prüfmonat zeigt
+`Summen: 40,70` und `Über- bzw. Minusstunden -124,70`, die Webansicht
+dieselben Zahlen. `php -l` auf allen drei Dateien.
+
+### NICHT ERREICHT
+Beim Schreiben des Prüffalls aufgefallen und **nicht** mitgemacht: Die
+IST-Summe des Reports entsteht ausschließlich aus `zeitbuchung`
+(`holeArbeitsbloeckeProTagFuerMonat()`). Ein Tag, der nur in
+`tageswerte_mitarbeiter.ist_stunden` steht, ohne Buchungen dahinter, zählt
+nicht mit. Ob das so gewollt ist, ist eine fachliche Frage – hier steht sie
+nur als Beobachtung.
+
+Ebenfalls offen: Der Monatsabschluss bucht
+`berechneDifferenzMinutenAusMonatswerten()` ins Stundenkonto. Der Wert kommt
+aus `$monatswerte` und war schon vorher der richtige (Kopfzeilen-Rechnung),
+ist also nicht betroffen – geprüft, nicht geändert.
+
+
 ## P-2026-09-06-15 terminal-schreibt-daten-deutsch
 
 ### ANLASS
@@ -19018,6 +19103,7 @@ Chronologisch gewachsen, hier nur noch zum Nachschlagen. Die Fachregeln, die
 aus diesen Fehlern folgen, stehen inzwischen in `docs/fachregeln/` – dort
 werden sie auch gelesen.
 
+- **B-107:** Monatszusammenfassung und Monats-PDF zählten Kurzarbeit als IST, obwohl sie oben schon das Soll reduziert hatte (Doppelzählung, Differenz um das Doppelte verbessert). Die Kopfzeile der Monatsübersicht rechnete richtig – dieselbe Seite zeigte zwei Ergebnisse. Rückfall von **B-038**, das 2026-01-05 nur in der Kopfzeile behoben worden war. **DONE in P-2026-09-06-16**, mit Prüffall `scripts/dev/faelle/05_kurzarbeit.php`.
 - **B-091:** Monatsübersicht brach im laufenden Monat mit einem Fatal ab (`$abschlussOptionMarker` nur im Vergangenheits-Zweig gesetzt). Regression aus P-2026-08-08-19. **DONE in P-2026-08-08-24**.
 - **B-089:** Maschinen-Barcode wurde in der Bearbeitungsmaske nie angezeigt, weil der Controller eine abweichende URL-Logik nutzte und bei leerem `maschinen_qr_url` immer `''` lieferte. **DONE in P-2026-08-08-03**.
 - **B-090:** Mitgelieferte Bibliothek `services/phpqrcode` erzeugte PHP-Deprecations und Datei-Warnungen bei jeder QR-Erzeugung (Pflichtparameter hinter optionalen Parametern, dynamische Eigenschaft `$cmyk`, `ImageDestroy()`, fehlendes Cache-Verzeichnis). **DONE in P-2026-08-08-04**.

@@ -1,5 +1,15 @@
 ## Nächster Schritt (konkret)
 
+**Kurzarbeit wurde doppelt gezählt** (06.09.2026, P-2026-09-06-16, B-107).
+Gefunden beim Nachrechnen der Zahlen für D-04: Ein Monat mit 4,00 h
+Kurzarbeit zeigte in der Kopfzeile der Monatsübersicht -124,70, in der
+Zusammenfassung daneben und im Monats-PDF aber -120,70. Die Fachregel ist
+eindeutig – Kurzarbeit reduziert das Soll und zählt nicht als IST –, und das
+Soll wurde auch reduziert; Zusammenfassung und PDF schrieben die Stunden
+zusätzlich gut. Rückfall von B-038, das seinerzeit nur an einer der drei
+Rechenstellen behoben worden war. Jetzt rechnen alle drei gleich, und
+`scripts/dev/faelle/05_kurzarbeit.php` hält es fest (54 von 54).
+
 **Vollständige Durchsicht der Oberfläche** (06.09.2026, P-2026-09-06-04 bis
 -12). Alle Masken, das Terminal online und offline, das Monats-PDF und der
 Weg über die Warteschlange durchgesehen und durchgeklickt. Belegt tragfähig:
