@@ -18,6 +18,49 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-13 snapshot-nach-der-durchsicht
+
+### ANLASS
+Neun Patches an einem Tag haben neun Absätze unter »Nächster Schritt«
+hinterlassen – die Datei war auf 162 Zeilen gewachsen und erzählte den Verlauf
+noch einmal, den es daneben schon gibt. Außerdem sind in der Durchsicht sechs
+Punkte aufgefallen, die keine Fehlersuche brauchen, sondern eine Entscheidung;
+die standen bisher nur in den Verlaufseinträgen.
+
+### EINGELESEN
+- `docs/arbeitsregeln.md`, Abschnitt 6 und 9 – der Snapshot ist der Stand,
+  nicht der Verlauf; Erledigtes wird entfernt, nicht abgehakt.
+- `docs/STATUS_SNAPSHOT.md` im gewachsenen Zustand.
+
+### DATEIEN
+- `docs/STATUS_SNAPSHOT.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+
+### AKZEPTANZKRITERIUM
+Der Snapshot fasst die Durchsicht in einem Abschnitt zusammen und führt die
+sechs offenen Entscheidungen als D-01 bis D-06 unter »Offene Tasks«.
+
+### DONE
+- Die neun Absätze zu einem zusammengezogen: was geprüft wurde und was
+  tatsächlich trägt, dann eine Zeile je behobenem Befund mit Patch-Nummer.
+- D-01 bis D-06 unter »Offene Tasks«, je ein Satz mit dem, was zu entscheiden
+  ist – Datumsformat am Terminal, Fehlerseiten ohne Rahmen, Seitentitel,
+  Rohzahlen in der Monatsübersicht, Umlaute im Verlauf, tote Dateien.
+- Der Punkt »Terminal im Browser« heißt jetzt »Terminal am Gerät« und sagt,
+  was am 06.09.2026 durchgeklickt wurde und was noch aussteht.
+
+### TEST
+Datei gelesen: 162 → 142 Zeilen, keine Patch-Nummer doppelt, die Verweise auf
+andere Dateien stimmen weiterhin. Kein Programmcode berührt.
+
+### NICHT ERREICHT
+D-05 ist mit sich selbst im Konflikt: Der Verlauf soll laut Regel Umlaute
+tragen, tut es aber in keinem einzigen älteren Eintrag. Die Einträge dieser
+Sitzung folgen der Regel und stehen damit anders da als ihre Nachbarn. Das ist
+sichtbar und beabsichtigt – eine Regel schweigend zu umgehen wäre der
+schlechtere Weg (Abschnitt 0). Was daraus wird, entscheidet D-05.
+
+
 ## P-2026-09-06-12 terminal-zeigt-kein-datenbankdatum
 
 ### ANLASS

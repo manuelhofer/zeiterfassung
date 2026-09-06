@@ -1,68 +1,26 @@
-# Status-Snapshot
-
-**Die einzige Stelle für den aktuellen Stand:** Projektstatus, nächster Schritt,
-offene Bugs und Tasks. Wer wissen will, was ansteht, liest diese Datei und sonst
-nichts.
-
-## Projektstatus
-- **FERTIG** – System ist im **Praxis-Test**.
-- Weiterentwicklung nur bei **Bugs** oder **ausdrücklicher Beauftragung**.
-- **Es gibt keinen Produktivbetrieb.** Keine Installation im Einsatz, keine
-  Mitarbeiter, die damit stempeln, keine Daten, an denen etwas hängt.
-  Produktivbetrieb beginnt **erst**, wenn Manuel ausdrücklich sagt: „Jetzt
-  gehen wir in den Produktivbetrieb." Bis dahin gilt jede Formulierung wie
-  „im laufenden Betrieb", „im Produktivbestand nachsehen" oder „betrifft
-  Anwender" als **falsch** – sie erzeugt Dringlichkeit, die es nicht gibt,
-  und Arbeit, die niemand braucht. Ein behobener Fehler betrifft den Test,
-  sonst nichts.
-
 ## Nächster Schritt (konkret)
 
-**Das Terminal zeigt kein Datenbankdatum mehr** (06.09.2026,
-P-2026-09-06-12). In der Übersicht stand `Datum: 2026-09-06`, obwohl der
-Formatierer in derselben Datei steht. Offen und als Entscheidung notiert: das
-Terminal schreibt Daten als `06-09-2026`, das übrige System als `06.09.2026`.
+**Vollständige Durchsicht der Oberfläche** (06.09.2026, P-2026-09-06-04 bis
+-12). Alle Masken, das Terminal online und offline, das Monats-PDF und der
+Weg über die Warteschlange durchgesehen und durchgeklickt. Belegt tragfähig:
+`php -l` über 189 Dateien ohne Fund, das Fachlogik-Prüfskript mit 46 von 46,
+alle 73 Routen ohne PHP-Meldung im Log, CSRF greift auch da, wo es weh tut
+(ein Anmeldeversuch am Terminal ohne Token erkennt keinen Chip), kein
+zusammengesetztes SQL, und die Kette offline → Warteschlange → Rückkehr →
+Buchung in der Hauptdatenbank läuft mit dem ursprünglichen Zeitstempel durch.
 
-**Die Auftragsnummer führt zum Auftrag** (06.09.2026, P-2026-09-06-11). Der
-Knopf »Details« steht am rechten Rand einer 1438 px breiten Tabelle und ist
-auf einem Notebook-Bildschirm nicht zu sehen; die Nummer war toter Text.
+Behoben wurden neun Befunde: vier Masken passten nicht aufs Telefon (-04),
+die Terminaluhr fing bei 1970 an (-05), `Urlaubtage` fehlte das Fugen-s
+(-06), der Stundenkonto-Saldo stand als einzige Zahl mit Punkt (-07), zwei
+Wörter waren ohne `ß` geschrieben (-08), die Monatsübersicht hinterlegte
+Wochenenden nicht (-09) und erklärte ihre Farben nicht (-10), die
+Auftragsnummer war kein Verweis (-11), und das Terminal zeigte ein Datum in
+Datenbankschreibweise (-12).
 
-**Die Monatsübersicht erklärt ihre Farben** (06.09.2026, P-2026-09-06-10).
-Rosa, gelb und grau standen ohne Legende da; die Jahresübersicht macht es
-seit jeher vor. Die Legende steht jetzt über der Tabelle, ihr Stil neben den
-Farbregeln in `header.php`.
-
-**Wochenenden sind auch in der Monatsübersicht zu sehen** (06.09.2026,
-P-2026-09-06-09). PDF und Stundenkonto hinterlegen sie seit jeher, die
-Monatsübersicht nicht – dort half nur die Spalte »Typ«. Dabei fiel auf, dass
-`.zeile-wochenende` im Stylesheet nach `.zelle-manuell` stand und deren
-Markierung geschluckt hätte; die Reihenfolge ist mit korrigiert.
-
-**Zwei Wörter bekommen ihr scharfes s** (06.09.2026, P-2026-09-06-08).
-`Aussendurchmesser` und `Anschliessend` standen sichtbar in der Oberfläche
-und verstießen gegen Abschnitt 7 der Arbeitsregeln.
-
-**Der Stundenkonto-Saldo steht überall mit Komma** (06.09.2026,
-P-2026-09-06-07). Im Summenblock des Monats-PDF war er die einzige Zahl mit
-Punkt; am Terminal stand er neben `135,40 h` als `+0.00 h`. Ein Aufrufer
-hatte den Punkt schon von Hand ersetzt – jetzt macht es die Methode selbst.
-
-**`Urlaubstage` statt `Urlaubtage`** (06.09.2026, P-2026-09-06-06). Der
-Schreibfehler stand in der Summenzeile des Monats-PDF und in der
-Monatsübersicht; die Papiervorlage kennt die Zeile nicht, sie ist eine eigene
-Ergänzung.
-
-**Die Terminaluhr fängt nicht mehr bei 1970 an** (06.09.2026,
-P-2026-09-06-05). Der Kopf des Terminals zeigte bei jedem Seitenaufbau kurz
-`00:00:00 01-01-1970`, bis das Skript die Uhr stellte – und dauerhaft, wenn
-es nicht lief. Jetzt schreibt der Server die Zeit gleich mit.
-
-**Vier Masken passen jetzt aufs Telefon** (06.09.2026, P-2026-09-06-04).
-Gefunden bei einer vollständigen Durchsicht der Oberfläche: Monatsübersicht,
-Tagesansicht, Konfiguration und Rollenliste machten nicht die Tabelle, sondern
-die ganze Seite waagerecht scrollbar – bei 375 px Fensterbreite war das
-Dokument 867, 799, 912 bzw. 447 px breit. Alle vier sind jetzt genau 375;
-waagerecht scrollt nur noch die Tabelle in ihrer Einfassung.
+**Dabei sind »Gehen« und »Auftrag starten/stoppen« erstmals durchgeklickt
+worden** – die Abläufe, die weiter unten als nie durchgeklickt standen. Alle
+buchen richtig; »Gehen« pausiert dabei laufende Aufträge und sagt das auch.
+Im Browser, nicht am Gerät – der Gerätetest bleibt offen.
 
 **Eine stillgelegte Anmeldung ist jetzt wirklich stillgelegt** (05.09.2026,
 P-2026-09-05-02). Gefunden beim Prüfen des Portals, aber älter als dieses:
@@ -112,9 +70,10 @@ bleibt in der Zeiterfassung**, auf dem Handy zuerst eine installierbare
 Webseite (die Android-APK kommt später).
 
 **Kein offener Bug – der nächste Schritt daneben ist eine Entscheidung, keine
-Fehlersuche.** B-106 ist erledigt (P-2026-08-17-33 offline, -34 online). Ohne
-Gerät machbar ist der Durchklick der Terminal-Abläufe im Browser (siehe unten);
-alles andere wartet auf den Gerätetest oder auf einen Auftrag.
+Fehlersuche.** B-106 ist erledigt (P-2026-08-17-33 offline, -34 online). Der
+Durchklick der Terminal-Abläufe im Browser ist am 06.09.2026 erledigt; alles
+andere wartet auf den Gerätetest, auf eine der Entscheidungen D-01 bis D-06
+oder auf einen Auftrag.
 
 ## Offene Bugs
 
@@ -139,6 +98,28 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
+- **D-01 Datumsformat am Terminal** – das Terminal schreibt `06-09-2026`,
+  das übrige System `06.09.2026`. Betroffen sind fünf Stellen (zwei
+  zeichengleiche Formatierer und einer für Zeitpunkte in
+  `views/terminal/start.php`, die Uhren in `terminal-autologout.js` und
+  `terminal-rfid-ws.js`, deren Kommentar „Deutschland" behauptet). Ändert,
+  was jeder Mitarbeiter täglich sieht – deshalb eine Entscheidung.
+- **D-02 Fehlerseiten ohne Rahmen** – rund 48 Stellen in den Controllern
+  antworten mit einem nackten `<p>…</p>` ohne Kopf, Navigation und Rückweg,
+  darunter jede Rechteverweigerung (`grep -rn "echo '<p>" controller`). Wer
+  einen Verweis öffnet, den er nicht öffnen darf, landet auf einer weißen
+  Seite mit einem Satz. Offen ist der Umfang: nur die Rechtefälle oder alle.
+- **D-03 Seitentitel im Backend** – `views/layout/header.php` setzt für jede
+  Maske `<title>Zeiterfassung</title>`. Lesezeichen, Verlauf und Tableiste
+  zeigen deshalb überall dasselbe. Das Terminal kennt `$seitenTitel` bereits.
+- **D-04 Zahlen in der Kopfzeile der Monatsübersicht** – `Sollstunden: 176.00`
+  sind die Rohwerte aus der Datenbank, ungeformt. Im PDF steht `176,00`.
+- **D-05 Umlaute im Verlauf** – `docs/arbeitsregeln.md` verlangt sie
+  ausdrücklich auch dort, `docs/archiv/DEV_PROMPT_HISTORY.md` ist aber
+  durchgängig in `ae/oe/ue/ss` geschrieben. Entweder die Regel oder die Datei
+  ist falsch; die Einträge dieser Sitzung folgen der Regel.
+- **D-06 Tote Dateien in `public/`** – `css/app.css`, `css/style.css` und
+  `js/app.js` werden von niemandem eingebunden.
 - **T-142** Aus dem `SmokeTestController` sind die fachlichen und die
   PDF-Prüfungen heraus; offen bleibt `pruefeTerminalLogin`, und das erst nach
   dem Gerätetest.
@@ -154,9 +135,10 @@ Schritt ebenfalls. Was daraus offen blieb:
   wenn der Praxis-Test zeigt, dass sie am Gerät gebraucht werden.
 - **Jahreswechsel beobachten:** Beim ersten echten Jahreswechsel prüfen, ob die
   festgeschriebenen Urlaubssalden plausibel bleiben (B-080).
-- **Terminal im Browser:** „Gehen" und „Auftrag starten/stoppen" sind am Gerät
-  nie durchgeklickt worden; „Kommen" offline samt Wiederanlauf ist es
-  (eingegrenzt in P-2026-08-16-17, offen aus P-2026-08-08-02).
+- **Terminal am Gerät:** „Gehen" und „Auftrag starten/stoppen" sind im
+  Browser durchgeklickt (06.09.2026), am Gerät noch nicht; „Kommen" offline
+  samt Wiederanlauf ist beides (eingegrenzt in P-2026-08-16-17, offen aus
+  P-2026-08-08-02).
 - Praxis-Test: Bugs und Anomalien sammeln, als Micro-Patches beheben.
 - Nur bei Bedarf: Scan-Flow/UX im Auftragsmodul verfeinern, Stop-Detailmaske
   (Fallback) am Terminal vereinfachen.
