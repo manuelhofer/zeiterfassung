@@ -122,6 +122,14 @@ port_belegt() {
     ss -ltn | awk -v muster=":${port}\$" 'NR>1 && $4 ~ muster { gefunden=1 } END { exit gefunden ? 0 : 1 }'
 }
 
+# Nur die Server DIESER Umgebung, nicht jedes `php -S` auf dem Rechner.
+# Vorher meldete die Nachpruefung "Reste geblieben", sobald daneben irgendein
+# anderer Entwicklungsserver lief - etwa der der Homepage auf Port 8781. Ein
+# Alarm, der immer kommt, wird nicht mehr gelesen.
+eigene_server() {
+    pgrep -af "php -S 127.0.0.1:($PORT_ALT|$PORT_NEU) " | grep -v pgrep
+}
+
 url_von() {
     case "$1" in
         alt) echo "http://127.0.0.1:$PORT_ALT" ;;
@@ -646,7 +654,7 @@ befehl_status() {
     echo "Ports:"
     ss -ltn | awk 'NR>1 && $4 ~ /:88[0-9][0-9]$/ { print "  belegt: " $4 }'
     echo "Prozesse:"
-    pgrep -af 'php -S' | grep -v pgrep | sed 's/^/  /'
+    eigene_server | sed 's/^/  /'
     echo "Datenbanken:"
     db -N -B -e 'SHOW DATABASES;' | grep '^zeit_probe' | sed 's/^/  /'
 }
@@ -680,7 +688,7 @@ befehl_abraeumen() {
     local rest=0
     local ports prozesse datenbanken
     ports="$(ss -ltn | awk 'NR>1 && $4 ~ /:88[0-9][0-9]$/ { print "Port belegt: " $4 }')"
-    prozesse="$(pgrep -af 'php -S' | grep -v pgrep)"
+    prozesse="$(eigene_server)"
     datenbanken="$(db -N -B -e 'SHOW DATABASES;' | grep '^zeit_probe')"
 
     for zeile in "$ports" "$prozesse" "$datenbanken"; do

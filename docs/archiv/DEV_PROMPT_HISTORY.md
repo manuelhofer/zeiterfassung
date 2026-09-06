@@ -18,6 +18,47 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-14 abraeumen-meldet-nur-eigene-reste
+
+### ANLASS
+Nach der Durchsicht meldete `pruefumgebung.sh abraeumen` rot »Es sind Reste
+geblieben« und nannte einen `php -S` auf Port 8781. Der gehört gar nicht zur
+Prüfumgebung – es ist der Entwicklungsserver der Homepage in
+`~/WernigHomepage`. Die Nachprüfung suchte mit `pgrep -af 'php -S'` nach
+**jedem** PHP-Entwicklungsserver auf dem Rechner. Solange am Portal
+gearbeitet wird, kommt der Alarm also immer, und dann liest ihn niemand mehr
+– womit die Prüfung genau das verliert, wofür es sie gibt (der Kommentar über
+ihr sagt: »Deshalb wird hier nachgesehen, nicht geglaubt«).
+
+### EINGELESEN
+- `scripts/dev/pruefumgebung.sh`, `befehl_abraeumen` und `befehl_status`.
+- Gegenprobe, wem der fremde Prozess gehört: `/proc/5828/cwd` zeigt auf
+  `~/WernigHomepage`.
+
+### DATEIEN
+- `scripts/dev/pruefumgebung.sh`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+
+### AKZEPTANZKRITERIUM
+`abraeumen` meldet »Aufgeraeumt«, während der Homepage-Server auf Port 8781
+weiterläuft.
+
+### DONE
+- Neue Hilfsfunktion `eigene_server`: `pgrep` nur auf
+  `127.0.0.1:$PORT_ALT|$PORT_NEU`. Sie wird von `abraeumen` und von `status`
+  benutzt, damit beide dasselbe zählen.
+
+### TEST
+Bei laufendem Homepage-Server auf 8781: `aufbauen` und danach `abraeumen` –
+grün »Aufgeraeumt: kein Port, kein Server, keine zeit_probe-Datenbank«, und
+der Server auf 8781 läuft unverändert weiter. `bash -n` über das Skript.
+
+### NICHT ERREICHT
+Die Portprüfung daneben schaut weiterhin auf den ganzen Bereich `88xx`. Das
+ist gewollt: Sie soll auch dann anschlagen, wenn ein Server aus einem
+früheren Lauf unter anderem Namen auf 8801/8802 hängt.
+
+
 ## P-2026-09-06-13 snapshot-nach-der-durchsicht
 
 ### ANLASS
