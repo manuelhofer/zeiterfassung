@@ -829,7 +829,7 @@ require __DIR__ . '/_layout_top.php';
                     <?php if (!empty($stundenkontoSaldoFehler)): ?>
                         <div class="status-small mt-025"><strong><?php echo htmlspecialchars((string)$stundenkontoSaldoFehler, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong></div>
                     <?php elseif (is_array($stundenkontoSaldo) && isset($stundenkontoSaldo['saldo_stunden_bis_vormonat'])): ?>
-                        <div class="status-small mt-025">Gutstunden/Minusstunden (Stand bis Vormonat): <strong><?php echo htmlspecialchars((string)($stundenkontoSaldo['saldo_stunden_bis_vormonat'] ?? '0.00'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</strong></div>
+                        <div class="status-small mt-025">Gutstunden/Minusstunden (Stand bis Vormonat): <strong><?php echo htmlspecialchars((string)($stundenkontoSaldo['saldo_stunden_bis_vormonat'] ?? '0,00'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</strong></div>
                     <?php endif; ?>
                     <?php if ((($monatsStatus['daten_ok'] ?? true) !== true)): ?>
                         <?php

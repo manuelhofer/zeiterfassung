@@ -18,6 +18,55 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-07 stundenkonto-saldo-mit-komma
+
+### ANLASS
+Im Summenblock des Monats-PDF steht jede Zahl mit Komma – bis auf eine:
+`Stundenkonto (bis Vormonat)  +0.00`. Der Wert kommt aus
+`StundenkontoService::formatMinutenAlsStundenString()`, und die Methode
+benutzt `sprintf('%+.2f')`, also den englischen Punkt. Wie sehr das stört,
+zeigt der Code selbst: Ein Aufrufer im `TerminalController` hatte den Punkt
+bereits von Hand nachgebessert (`str_replace('.', ',', …)`), die beiden
+anderen daneben nicht – am Terminal stand die Zahl deshalb neben `135,40 h`
+als `+0.00 h`.
+
+### EINGELESEN
+- `services/StundenkontoService.php`, `formatMinutenAlsStundenString()`.
+- Alle sieben Aufrufer (PDF, Terminal ×3, ReportService, Monatsübersicht ×3)
+  und die Frage, ob einer die Zeichenkette wieder einliest – keiner tut es,
+  sie wird überall nur ausgegeben.
+
+### DATEIEN
+- `services/StundenkontoService.php`
+- `controller/TerminalController.php`
+- `views/terminal/start.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Im Summenblock des Monats-PDF steht `Stundenkonto (bis Vormonat)  +0,00` –
+mit Komma wie jede andere Zahl darüber.
+
+### DONE
+- Die Methode formatiert mit `number_format(…, 2, ',', '')` und setzt das
+  Vorzeichen selbst; negative Werte behalten ihr Minus.
+- Die Nachbesserung im `TerminalController` fällt weg – sie war nur die
+  Umgehung dieses Fehlers.
+- Der Ausweichwert in `views/terminal/start.php` (`'0.00'`) zieht mit.
+
+### TEST
+Methode direkt gerechnet: 0 → `+0,00`, 192 → `+3,20`, -192 → `-3,20`,
+-30 → `-0,50`, 5999 → `+99,98`, jeweils auch ohne Vorzeichen.
+Monats-PDF neu erzeugt: `Stundenkonto (bis Vormonat)  +0,00`.
+Monatsübersicht: `Gutstunden (Stand bis Vormonat): +0,00 h`.
+Fachlogik-Prüfskript: 46 von 46 OK.
+
+### NICHT ERREICHT
+Die Kopfzeile der Monatsübersicht schreibt weiter `Sollstunden: 176.00` – das
+sind die Rohwerte aus der Datenbank, die dort ungeformt ausgegeben werden.
+Das ist ein eigener Fehler und ein eigenes Thema.
+
+
 ## P-2026-09-06-06 urlaubstage-mit-fugen-s
 
 ### ANLASS

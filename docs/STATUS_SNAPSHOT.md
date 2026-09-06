@@ -18,6 +18,11 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Der Stundenkonto-Saldo steht überall mit Komma** (06.09.2026,
+P-2026-09-06-07). Im Summenblock des Monats-PDF war er die einzige Zahl mit
+Punkt; am Terminal stand er neben `135,40 h` als `+0.00 h`. Ein Aufrufer
+hatte den Punkt schon von Hand ersetzt – jetzt macht es die Methode selbst.
+
 **`Urlaubstage` statt `Urlaubtage`** (06.09.2026, P-2026-09-06-06). Der
 Schreibfehler stand in der Summenzeile des Monats-PDF und in der
 Monatsübersicht; die Papiervorlage kennt die Zeile nicht, sie ist eine eigene

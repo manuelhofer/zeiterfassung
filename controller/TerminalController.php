@@ -928,7 +928,7 @@ class TerminalController
             try {
                 $stundenkontoService = StundenkontoService::getInstanz();
                 $saldoMinuten = $stundenkontoService->holeSaldoMinutenBisVormonat($mitarbeiterId, $jahr, $monat);
-                $stundenkontoSaldoText = str_replace('.', ',', $stundenkontoService->formatMinutenAlsStundenString((int)$saldoMinuten, true));
+                $stundenkontoSaldoText = $stundenkontoService->formatMinutenAlsStundenString((int)$saldoMinuten, true);
             } catch (Throwable $e) {
                 $stundenkontoSaldoText = '';
             }

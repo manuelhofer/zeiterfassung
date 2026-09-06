@@ -103,9 +103,16 @@ class StundenkontoService
     public function formatMinutenAlsStundenString(int $minuten, bool $mitVorzeichen = true): string
     {
         $stunden = $minuten / 60.0;
+        // Deutsches Komma, nicht der Punkt von `sprintf`: Der Wert steht im
+        // Monats-PDF zwischen lauter Zahlen mit Komma und am Terminal neben
+        // `135,40 h`. Vorher fiel er als einziger heraus, und ein Aufrufer
+        // hatte ihn deshalb schon von Hand nachgebessert.
+        $formatiert = number_format(abs($stunden), 2, ',', '');
+
         if ($mitVorzeichen) {
-            return sprintf('%+.2f', $stunden);
+            return ($stunden < 0 ? '-' : '+') . $formatiert;
         }
-        return sprintf('%.2f', $stunden);
+
+        return ($stunden < 0 ? '-' : '') . $formatiert;
     }
 }
