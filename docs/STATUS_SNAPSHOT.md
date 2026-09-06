@@ -18,6 +18,10 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Die Auftragsnummer führt zum Auftrag** (06.09.2026, P-2026-09-06-11). Der
+Knopf »Details« steht am rechten Rand einer 1438 px breiten Tabelle und ist
+auf einem Notebook-Bildschirm nicht zu sehen; die Nummer war toter Text.
+
 **Die Monatsübersicht erklärt ihre Farben** (06.09.2026, P-2026-09-06-10).
 Rosa, gelb und grau standen ohne Legende da; die Jahresübersicht macht es
 seit jeher vor. Die Legende steht jetzt über der Tabelle, ihr Stil neben den

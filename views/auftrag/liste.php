@@ -166,7 +166,17 @@ $flashFehler    = (string)($flashFehler ?? '');
                         $zeileAktiv = ($aktivRaw === null) || ((int)$aktivRaw === 1);
                     ?>
                     <tr<?php echo $zeileAktiv ? '' : ' class="muted"'; ?>>
-                        <td><?php echo $nrEsc; ?></td>
+                        <?php /* Die Nummer fuehrt zum Auftrag. Die Spalte "Aktion" steht am
+                                rechten Rand einer Tabelle, die breiter ist als ein
+                                Notebook-Bildschirm - ohne diesen Verweis muesste man erst
+                                waagerecht scrollen, um einen Auftrag zu oeffnen. */ ?>
+                        <td>
+                            <?php if ($nr !== ''): ?>
+                                <a href="?seite=auftrag_detail&amp;code=<?php echo urlencode($nr); ?>"><?php echo $nrEsc; ?></a>
+                            <?php else: ?>
+                                -
+                            <?php endif; ?>
+                        </td>
                         <td><?php echo $kunde !== '' ? htmlspecialchars($kunde, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '-'; ?></td>
                         <td><?php echo $zeichnungsnummer !== '' ? htmlspecialchars($zeichnungsnummer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '-'; ?></td>
                         <td><?php echo $kurzbeschreibung !== '' ? htmlspecialchars($kurzbeschreibung, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '-'; ?></td>

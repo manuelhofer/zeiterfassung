@@ -18,6 +18,45 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-11 auftragsnummer-fuehrt-zum-auftrag
+
+### ANLASS
+Die Auftragsliste ist 1438 px breit, die Spalte »Aktion« mit dem Knopf
+»Details« steht ganz rechts. Auf einem 1280-px-Bildschirm ist sie damit nicht
+zu sehen: Wer einen Auftrag öffnen will, muss die Tabelle erst waagerecht
+scrollen. Die Auftragsnummer stand als toter Text in der ersten Spalte.
+
+### EINGELESEN
+- `views/auftrag/liste.php` – Spaltenaufbau und die Aktionsspalte.
+- Gemessen im Browser: Tabelle 1438 px, sichtbarer Bereich 1237 px.
+
+### DATEIEN
+- `views/auftrag/liste.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Klick auf die Auftragsnummer in der Liste öffnet die Detailansicht
+desselben Auftrags, ohne dass vorher gescrollt werden muss.
+
+### DONE
+- Die Nummer ist ein Verweis auf `?seite=auftrag_detail&code=…`, mit
+  `urlencode` wie im Knopf daneben.
+- Zeilen ohne Nummer zeigen weiterhin `-`.
+- Der Knopf »Details« bleibt, wo er ist – wer die Aktionsspalte sieht, soll
+  sie weiter benutzen können.
+
+### TEST
+Liste abgerufen: Die Zelle enthält
+`<a href="?seite=auftrag_detail&code=A-2026-001">A-2026-001</a>`, der Klick
+führt auf die Detailseite. `php -l`.
+
+### NICHT ERREICHT
+Die Tabelle bleibt breit. Spalten zu entfernen oder zusammenzufassen wäre
+eine fachliche Entscheidung darüber, was in der Übersicht gebraucht wird –
+nicht nebenbei.
+
+
 ## P-2026-09-06-10 monatsuebersicht-erklaert-ihre-farben
 
 ### ANLASS
