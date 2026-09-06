@@ -20,7 +20,7 @@ $hinweis       = $monatsfallbackDaten['hinweis'] ?? null;
 <p>
     Dieser Check sucht im ausgewählten Monat nach Tagen, an denen es <strong>Zeitbuchungen</strong> gibt,
     aber <strong>kein</strong> entsprechender Datensatz in <code>tageswerte_mitarbeiter</code> vorhanden ist.
-    Anschliessend wird geprüft, ob der Monatsreport diese Tage per <strong>Fallback</strong> (aus Zeitbuchungen) sinnvoll befüllt.
+    Anschließend wird geprüft, ob der Monatsreport diese Tage per <strong>Fallback</strong> (aus Zeitbuchungen) sinnvoll befüllt.
 </p>
 
 <form method="post" action="?seite=smoke_test" style="margin: 0 0 12px 0;">

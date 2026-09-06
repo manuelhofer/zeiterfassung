@@ -18,6 +18,49 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-08 zwei-woerter-bekommen-ihr-scharfes-s
+
+### ANLASS
+`docs/arbeitsregeln.md`, Abschnitt 7, verlangt Umlaute und `ß` überall, wo
+Text für Menschen steht. Zwei sichtbare Stellen hielten sich nicht daran:
+`Aussendurchmesser` im Hinweis unter dem Bezeichnungsfeld der
+Arbeitsschritte und `Anschliessend` in der Beschreibung des
+Monatsfallback-Prüfpunkts.
+
+### EINGELESEN
+- `docs/arbeitsregeln.md`, Abschnitt 7 (Umlaute schreiben, nicht umschreiben).
+- Vollständige Gegensuche über alle PHP-Dateien, getrennt nach sichtbarem
+  Text und Bezeichnern – Bezeichner sind ausdrücklich ausgenommen.
+
+### DATEIEN
+- `views/auftrag/detail.php`
+- `views/smoke_test/monatsfallback.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Im Auftragsdetail steht `Außendurchmesser`, im Smoke-Test `Anschließend`, und
+sichtbarer Text mit `ss` statt `ß` gibt es sonst nirgends mehr.
+
+### DONE
+- Beide Wörter korrigiert, Dateien bleiben UTF-8.
+
+### TEST
+Beide Seiten abgerufen und im gelieferten Markup gegengelesen:
+`Außendurchmesser auf 40 mm drehen“` und
+`Anschließend wird geprüft, …`. `php -l` auf beiden Dateien, `file` bestätigt
+weiterhin UTF-8 (die Prüfung aus `docs/wartungscheckliste.md` für
+Textänderungen).
+
+### NICHT ERREICHT
+Kommentare im Programmtext benutzen weiterhin `ae/oe/ue/ss` – nach derselben
+Regel wäre auch das falsch, aber das ist eine flächige Textänderung über
+Dutzende Dateien. Genau davor warnt `docs/wartungscheckliste.md`, weil sie
+stumm kaputtgeht. Als eigener Patch mit eigener Prüfung, nicht nebenbei.
+Ebenso bleibt `docs/archiv/DEV_PROMPT_HISTORY.md` unangetastet, obwohl die
+Regel den Verlauf ausdrücklich einschließt – dazu unten mehr im Snapshot.
+
+
 ## P-2026-09-06-07 stundenkonto-saldo-mit-komma
 
 ### ANLASS

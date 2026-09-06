@@ -283,7 +283,7 @@ $escD = static function ($wert): string {
                     <div style="margin-bottom:0.5rem;">
                         <label for="neue_bezeichnung"><strong>Bezeichnung</strong></label><br>
                         <input type="text" id="neue_bezeichnung" name="bezeichnung" maxlength="255" style="width:100%;max-width:480px;">
-                        <br><small>Klartext für die Laufkarte, z. B. „Aussendurchmesser auf 40 mm drehen“.</small>
+                        <br><small>Klartext für die Laufkarte, z. B. „Außendurchmesser auf 40 mm drehen“.</small>
                     </div>
 
                     <input type="hidden" name="aktiv" value="1">

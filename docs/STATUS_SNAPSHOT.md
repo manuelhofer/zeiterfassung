@@ -18,6 +18,10 @@ nichts.
 
 ## Nächster Schritt (konkret)
 
+**Zwei Wörter bekommen ihr scharfes s** (06.09.2026, P-2026-09-06-08).
+`Aussendurchmesser` und `Anschliessend` standen sichtbar in der Oberfläche
+und verstießen gegen Abschnitt 7 der Arbeitsregeln.
+
 **Der Stundenkonto-Saldo steht überall mit Komma** (06.09.2026,
 P-2026-09-06-07). Im Summenblock des Monats-PDF war er die einzige Zahl mit
 Punkt; am Terminal stand er neben `135,40 h` als `+0.00 h`. Ein Aufrufer
