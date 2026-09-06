@@ -57,11 +57,13 @@
 
     const pad2 = (n) => String(n).padStart(2, '0');
     const formatZeit = (d) => {
-        // Deutschland: HH:MM:SS DD-MM-YYYY
+        // Deutschland: HH:MM:SS TT.MM.JJJJ - mit Punkten, so wie das Datum
+        // im Backend und im Monats-PDF steht. Bis 06.09.2026 standen hier
+        // Bindestriche; die Zeile darueber behauptete trotzdem "Deutschland".
         return (
             pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) +
             ' ' +
-            pad2(d.getDate()) + '-' + pad2(d.getMonth() + 1) + '-' + d.getFullYear()
+            pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear()
         );
     };
 

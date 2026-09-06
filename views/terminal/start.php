@@ -140,7 +140,7 @@ $fmtDatumDE = static function (string $ymd): string {
         return '';
     }
     try {
-        return (new DateTimeImmutable($ymd))->format('d-m-Y');
+        return (new DateTimeImmutable($ymd))->format('d.m.Y');
     } catch (Throwable $e) {
         return $ymd;
     }
@@ -152,7 +152,7 @@ $fmtDatum = static function (string $ymd): string {
         return '';
     }
     try {
-        return (new DateTimeImmutable($ymd))->format('d-m-Y');
+        return (new DateTimeImmutable($ymd))->format('d.m.Y');
     } catch (Throwable $e) {
         return $ymd;
     }
@@ -618,7 +618,7 @@ require __DIR__ . '/_layout_top.php';
                         $dt = trim($dt);
                         if ($dt === '') return '';
                         try {
-                            return (new DateTimeImmutable($dt))->format('H:i:s d-m-Y');
+                            return (new DateTimeImmutable($dt))->format('H:i:s d.m.Y');
                         } catch (Throwable $e) {
                             return $dt;
                         }

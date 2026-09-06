@@ -160,5 +160,7 @@ Erfahrungswerte, die mehrfach Fehler verursacht haben:
 In Tagesansicht, Stundenkonto, Feiertagsliste und Krankzeitraum-Pflege wird
 `01.06.2026` angezeigt, nicht `2026-06-01`. **Gespeichert wird weiterhin ISO.**
 
-Im Terminal gilt das eigene Format `HH:MM:SS DD-MM-YYYY` (siehe
-[terminal_und_offline.md](terminal_und_offline.md)).
+Im Terminal gilt dieselbe Schreibweise, ergänzt um die Uhrzeit:
+`HH:MM:SS TT.MM.JJJJ` (siehe
+[terminal_und_offline.md](terminal_und_offline.md)). Ein eigenes Format mit
+Bindestrichen hatte es bis 06.09.2026.

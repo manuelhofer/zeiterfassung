@@ -365,8 +365,10 @@ ID lässt sich weiterhin scannen oder tippen.
   Höhe), minimale Außenränder, responsiv über den Viewport.
 - **Laufende Uhr** im Header, synchron zur Systemzeit: Start-Sync beim Laden,
   dann sekündlich; optional periodische Resyncs.
-- **Datum/Zeitformat überall in der UI:** `HH:MM:SS DD-MM-YYYY`
-  (Beispiel `12:04:10 05-01-2026`).
+- **Datum/Zeitformat überall in der UI:** `HH:MM:SS TT.MM.JJJJ`
+  (Beispiel `12:04:10 05.01.2026`) – dieselbe Schreibweise wie im Backend und
+  im Monats-PDF. Bis 06.09.2026 stand hier `DD-MM-YYYY` mit Bindestrichen;
+  das war die einzige Stelle im System, die Daten anders schrieb.
 - **Keine doppelte Zeitanzeige:** Es bleibt **nur** die Uhr im Header. Weitere
   Zeitangaben in Statusboxen (insbesondere im Format `YYYY-MM-DD HH:MM:SS`)
   werden entfernt.

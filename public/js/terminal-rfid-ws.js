@@ -52,7 +52,7 @@
     const dd = pad2(d.getDate());
     const mo = pad2(d.getMonth() + 1);
     const yy = d.getFullYear();
-    return `${hh}:${mm}:${ss} ${dd}-${mo}-${yy}`;
+    return `${hh}:${mm}:${ss} ${dd}.${mo}.${yy}`;
   }
 
   function setStatus(text) {

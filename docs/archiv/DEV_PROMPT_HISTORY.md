@@ -18,6 +18,77 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-15 terminal-schreibt-daten-deutsch
+
+### ANLASS
+Entscheidung zu D-01. Das Terminal schrieb Daten als `06-09-2026`, das übrige
+System als `06.09.2026`. Auftrag war, vorher zu prüfen, ob die Bindestriche
+irgendwo gebraucht werden – und wenn nicht, alles auf die deutsche
+Schreibweise zu bringen.
+
+### EINGELESEN
+Die Prüfung, warum es so war, hat zwei Dinge ergeben:
+
+1. **Es war eine Regel, keine Technik.**
+   `docs/fachregeln/terminal_und_offline.md`, Abschnitt 6, schrieb
+   `HH:MM:SS DD-MM-YYYY` ausdrücklich vor, und
+   `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt 8, nannte es „das
+   eigene Format" des Terminals. Deshalb stand es noch so da.
+2. **Gebraucht wird es nirgends.** Gegenprüfung aller Stellen:
+   - Gespeichert wird weiterhin ISO – keine dieser Zeichenketten geht in die
+     Datenbank.
+   - Niemand liest sie zurück: `terminal-health-poll.js` benutzt
+     `#terminal-uhr` nur als Ankerpunkt zum Einhängen der Statusblase und
+     rührt den Text nicht an; `fmtDt()` in `terminal-rfid-ws.js` landet in
+     einer Statuszeile.
+   - Der einzige Ort, der `d-m-Y` **einliest**, ist
+     `controller/KonfigurationController.php:404` – und der ersetzt vorher
+     Punkte durch Bindestriche, nimmt also beide Schreibweisen an. Er bleibt
+     unverändert und versteht die neue Anzeige weiterhin.
+
+### DATEIEN
+- `views/terminal/_layout_top.php`
+- `views/terminal/start.php`
+- `public/js/terminal-autologout.js`
+- `public/js/terminal-rfid-ws.js`
+- `docs/fachregeln/terminal_und_offline.md`
+- `docs/fachregeln/auswertung_und_pdf.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Auf dem Terminal steht sowohl in der Uhr als auch in der Übersicht
+`06.09.2026`, und im gelieferten Markup kommt kein Datum mit Bindestrichen
+mehr vor.
+
+### DONE
+- Fünf Stellen umgestellt: die Uhr im Kopf (Server), die beiden
+  zeichengleichen Datumsformatierer und der Zeitpunkt-Formatierer in
+  `start.php`, die laufende Uhr in `terminal-autologout.js` und `fmtDt()` in
+  `terminal-rfid-ws.js`.
+- Die Fachregel ist mitgeändert – sie war der Grund, nicht die Folge. Beide
+  Stellen nennen jetzt `HH:MM:SS TT.MM.JJJJ` und vermerken, dass es bis zum
+  06.09.2026 anders war.
+
+### TEST
+Terminal aufgerufen: `terminal-uhr">20:54:57 06.09.2026`. Danach mit RFID
+angemeldet, „Kommen" gebucht und die Übersicht geöffnet:
+`Datum: <strong>06.09.2026`. Gegenprobe auf der ganzen Seite nach dem Muster
+`\d\d-\d\d-\d\d\d\d`: kein Treffer. Im Browser nach zwei Sekunden
+`20:55:43 06.09.2026` – die laufende Uhr aus dem JavaScript schreibt
+dasselbe. `php -l` auf beiden PHP-Dateien, `node --check` auf beiden
+JS-Dateien.
+
+### NICHT ERREICHT
+`$fmtDatumDE` und `$fmtDatum` in `start.php` bleiben zeichengleich
+nebeneinander stehen (schon in P-2026-09-06-12 notiert). Beide zu ändern war
+nötig, eine davon zu entfernen wäre ein Refactor.
+
+Die Kiosk-Browser laden die geänderten JS-Dateien über den Cache-Buster
+`?v=<mtime>` aus `views/terminal/_script.php` neu – ein Handgriff am Gerät
+ist dafür nicht nötig.
+
+
 ## P-2026-09-06-14 abraeumen-meldet-nur-eigene-reste
 
 ### ANLASS

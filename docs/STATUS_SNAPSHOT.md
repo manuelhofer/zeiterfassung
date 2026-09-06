@@ -98,12 +98,6 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
-- **D-01 Datumsformat am Terminal** – das Terminal schreibt `06-09-2026`,
-  das übrige System `06.09.2026`. Betroffen sind fünf Stellen (zwei
-  zeichengleiche Formatierer und einer für Zeitpunkte in
-  `views/terminal/start.php`, die Uhren in `terminal-autologout.js` und
-  `terminal-rfid-ws.js`, deren Kommentar „Deutschland" behauptet). Ändert,
-  was jeder Mitarbeiter täglich sieht – deshalb eine Entscheidung.
 - **D-02 Fehlerseiten ohne Rahmen** – rund 48 Stellen in den Controllern
   antworten mit einem nackten `<p>…</p>` ohne Kopf, Navigation und Rückweg,
   darunter jede Rechteverweigerung (`grep -rn "echo '<p>" controller`). Wer

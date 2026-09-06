@@ -95,6 +95,6 @@ if (is_array($qs)) {
             // die Zeit, also schreibt er sie hin; das Format ist dasselbe wie
             // in `formatZeit()`, damit beim Umschalten nichts springt.
         ?>
-        <div class="terminal-uhr" id="terminal-uhr"><?php echo htmlspecialchars(date('H:i:s d-m-Y'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+        <div class="terminal-uhr" id="terminal-uhr"><?php echo htmlspecialchars(date('H:i:s d.m.Y'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
     </div>
     <h1><?php echo htmlspecialchars($seitenUeberschrift, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
