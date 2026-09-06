@@ -18,6 +18,112 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-21 kurzarbeit-zaehlt-wie-normale-arbeit
+
+### ANLASS
+Ansage von Manuel: **»Kurzarbeit zählt einfach wie normale Arbeit, aber halt
+nur Kurzarbeitsstunden auf dem Zettel.«**
+
+Der Code tat bis hierher *beides gleichzeitig*: Er zog die Kurzarbeitsstunden
+vom Soll ab **und** schrieb sie in der Zusammenfassung gut. Jede
+Kurzarbeitsstunde wirkte dadurch doppelt – vier Stunden Kurzarbeit
+verbesserten die Differenz um acht. Bei 4,00 h Kurzarbeit stand das Soll auf
+172,00 statt auf 176,00.
+
+P-2026-09-06-16 hatte versucht, das aufzulösen, und die falsche Hälfte
+entfernt (die Gutschrift statt des Abzugs), weil Fachregel und Bugliste die
+falsche Aussage trugen; zurückgenommen in P-2026-09-06-20. Dieser Patch löst
+es in die richtige Richtung auf.
+
+### EINGELESEN
+- Alle Stellen, an denen Kurzarbeit auf Soll oder Ist wirkt – gesucht über
+  `grep -rn kurzarbeit … | grep -iE "soll|reduktion|abzug"`:
+  - `ReportService`: `$kurzarbeitReduktion` → `$sollCalc` (Rückfallweg) und
+    `$sollShow` (Normalweg) – **der Abzug**.
+  - `ReportService`: `$istSummeMinutenGesamt` – Kurzarbeit fehlte dort,
+    obwohl `$sumAllMinuten` daneben sie enthielt. Das ist der Grund, warum
+    Kopfzeile und Summenblock derselben Seite zwei Zahlen zeigten.
+  - `TerminalController`: `$istMinutenTagFuerAnzeige` – Kurzarbeit fehlte
+    ebenfalls, während `$sumAllMinuten` weiter unten sie mitzählte.
+  - `berechneSollstundenFallback()` selbst zieht **nichts** ab – gut, dort war
+    nichts zu tun.
+  - Der Terminal-Soll (Wochentage mal Tages-Soll) kürzt ebenfalls nichts.
+- `docs/fachregeln/auswertung_und_pdf.md` Abschnitt 4 und
+  `docs/fachregeln/zeit_rundung_pausen.md` Abschnitt Kurzarbeit – beide sagten
+  das Gegenteil.
+
+### DATEIEN
+- `services/ReportService.php`
+- `controller/TerminalController.php`
+- `services/KurzarbeitService.php` (Kommentar)
+- `docs/fachregeln/auswertung_und_pdf.md`
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `scripts/dev/faelle/05_kurzarbeit.php` (neu)
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Monat mit 4,00 h Kurzarbeit weist im Monats-PDF weiterhin
+`Sollstunden 176,00` aus, zeigt die Stunden in der Zeile
+`Kurzarbeitsstunden 4,00` und rechnet sie in `Summen` mit – die Differenz ist
+damit genau vier Stunden besser als ohne Kurzarbeit, nicht acht.
+
+### DONE
+- **Der Sollabzug ist weg**, an beiden Stellen. `$sollCalc` ist jetzt direkt
+  `berechneSollstundenFallback()`; im Normalweg fällt der nachträgliche Abzug
+  von `$sollShow` ersatzlos weg.
+- **Kurzarbeit zählt in `$istSummeMinutenGesamt`** – damit sagen Kopfzeile,
+  Summenblock und PDF dieselbe Zahl, und der Monatsabschluss bucht dieselbe
+  ins Stundenkonto.
+- **Am Terminal zählt Kurzarbeit ebenfalls mit.** Ohne das hätte der
+  Startbildschirm einen Rückstand angezeigt, den es nicht gibt – das Soll wird
+  ja nicht mehr gekürzt.
+- Auf dem Zettel bleibt alles, wie es war: eigene Spalte `Kurzar.`, eigene
+  Summenzeile `Kurzarbeitsstunden`. In der IST-Spalte steht weiterhin nur
+  Gestempeltes.
+- Beide Fachregeln richtiggestellt, mit Datum und Hinweis auf den Prüffall.
+- **B-038 ist überholt** und in der Bugliste entsprechend gekennzeichnet.
+
+### TEST
+Gemessen am selben Mitarbeiter, derselbe Monat, einmal ohne und einmal mit
+4,00 h Kurzarbeit – Monats-PDF:
+
+| | ohne | mit |
+| --- | --- | --- |
+| Sollstunden | 176,00 | **176,00** |
+| Iststunden (IST-Spalte) | 7,25 | 7,25 |
+| Kurzarbeitsstunden | 0,00 | **4,00** |
+| Summen | 7,25 | **11,25** |
+| Über-/Minusstunden | -168,75 | **-164,75** |
+
+Vier Stunden Kurzarbeit, vier Stunden besser. Vorher wäre das Soll auf 172,00
+gefallen und die Differenz auf -160,50 gesprungen – acht Stunden.
+
+Webansicht dazu gegengelesen: Kopfzeile `Sollstunden: 176,00, Summe: 11,25,
+Differenz: -164,75`, Summenblock identisch. Terminal nach »Kommen«:
+»Geleistete Arbeitsstunden bis heute: 11,25 h«, »Noch zu arbeiten bis
+Monatsende: 164,75 h« – passt zur Differenz.
+
+Neuer Prüffall mit 12 Fällen, Skript bei **58 von 58**. **Zwei Gegenproben,
+dass er wirklich anschlägt:**
+- Alten Sollabzug wieder eingebaut → »Kurzarbeit kürzt das Soll nicht« (184
+  gegen 180) und »Differenz einfach, nicht doppelt« (-172,5 gegen -168,5)
+  fallen um.
+- Kurzarbeit aus `$istSummeMinutenGesamt` genommen → »Kopfzeile und
+  Zusammenfassung nennen dieselbe Summe« (11,5 gegen 7,5) und dieselbe
+  Differenz fallen um.
+
+`php -l` auf allen geänderten PHP-Dateien.
+
+### NICHT ERREICHT
+`wendeKurzarbeitVolltagWieBetriebsferienAn()` bleibt, wie es ist: Ein
+Kurzarbeit-Volltag setzt weiterhin das Tages-Soll als Kurzarbeitsstunden an
+und wird nicht zusätzlich gezählt, wenn am selben Tag gearbeitet wurde
+(B-030). Das ist unabhängig von dieser Änderung – und passt weiterhin: Der Tag
+ergibt jetzt Soll 8,00 gegen Kurzarbeit 8,00, also null, statt vorher
+Soll 0,00 gegen Kurzarbeit 8,00, also plus acht.
+
+
 ## P-2026-09-06-20 kurzarbeit-zaehlt-doch-als-stunden
 
 ### ANLASS
@@ -19384,7 +19490,7 @@ werden sie auch gelesen.
 - **B-074:** Urlaub: Kontingent wurde in "Mein Urlaub" ignoriert, weil SQL-Queries im UrlaubService literales `\n` enthielten (Syntaxfehler) → Hinweis "DB-Update fehlt?". **DONE in P-2026-01-07-03**.
 - **B-075:** Urlaub: Urlaubsantrag konnte gespeichert werden, obwohl der Zeitraum **0.00 verrechenbare Urlaubstage** ergibt (z. B. komplett Wochenende/Feiertag/Betriebsferien) → verwirrende Einträge in "Meine Urlaubsanträge". **DONE in P-2026-01-07-04**.
 - **B-037:** Monatsreport-PDF: Bemerkungen-Block nutzte `$sumStartY` vor Definition (PHP-Notice, Positionierung inkonsistent) → Summenblock-Positionen vor Bemerkungen definiert. **DONE in P-2026-01-04-47**.
-- **B-038:** Monatsübersicht: "Ist (gesamt)" zählte Kurzarbeit fälschlich als IST (MasterPrompt: Kurzarbeit reduziert Soll, nicht IST). **DONE in P-2026-01-05-13**.
+- **B-038 (ÜBERHOLT seit P-2026-09-06-21 – Kurzarbeit zählt wie normale Arbeit und kürzt das Soll nicht):** Monatsübersicht: "Ist (gesamt)" zählte Kurzarbeit fälschlich als IST (MasterPrompt: Kurzarbeit reduziert Soll, nicht IST). **DONE in P-2026-01-05-13**.
 - **B-012:** Backend: Reiter/Seite `urlaub_kontingent_admin` erzeugte einen „Internal Server Error“ (500). Ursache: Parse-Error (doppelter Block nach `pruefeZugriff()` im Controller). **DONE in P-2026-01-01-72**.
 - **B-013:** Monatsreport-PDF zeigte in manchen Umgebungen nur eine leere Seite („oben ein Strich“). Ursache: PDF-Content-Stream enthielt literales `\\n` (z. B. `S\\n40.00`) durch `sprintf(...\n...)` in **einfachen** Quotes → Parser bricht ab. **DONE in P-2026-01-02-05**.
 - **B-014:** Monatsreport-PDF konnte durch Warnungen/Output-Buffering/Kompression beschädigt oder abgebrochen werden. Mit Error-Handler + Buffer-Cleanup + defensiven ini_set-Absicherungen behoben. **DONE in P-2026-01-02-06**.

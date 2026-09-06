@@ -89,7 +89,14 @@ und keine der beiden Wochenendfarben ist rötlich.
 
 ## 4. Abgrenzungen, die immer wieder falsch laufen
 
-- **Kurzarbeit zählt nicht als IST.** Sie reduziert das Soll (B-038).
+- **Kurzarbeit zählt wie gearbeitete Zeit.** Sie geht in die Summe ein und
+  **kürzt das Soll nicht**. Auf dem Zettel steht sie in ihrer eigenen Spalte
+  (`Kurzar.`) und in der eigenen Summenzeile, nicht in der IST-Spalte – dort
+  bleibt nur, was gestempelt wurde. Eine Kurzarbeitsstunde verbessert die
+  Differenz also um genau eine Stunde.
+  *Bis 06.09.2026 stand hier das Gegenteil („zählt nicht als IST, reduziert
+  das Soll", B-038), und der Code tat beides gleichzeitig. Festgehalten in
+  `scripts/dev/faelle/05_kurzarbeit.php`.*
 - **Kurzarbeit-Volltag wirkt wie Betriebsferien** (i. d. R. Tages-Soll bzw.
   8 h), aber **nicht zusätzlich**, wenn am selben Tag gearbeitet wurde (B-030).
 - **Betriebsferien nicht zusätzlich zur Arbeitszeit zählen**, wenn an einem

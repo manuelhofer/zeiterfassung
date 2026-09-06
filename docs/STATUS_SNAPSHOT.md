@@ -17,13 +17,20 @@ P-2026-09-06-17). Kopfzeile und Summenblock benutzen jetzt das Komma wie das
 PDF. Dabei hieß »Iststunden« auf derselben Seite zweierlei – in der Kopfzeile
 die Gesamtsumme, darunter die IST-Spalte; die Kopfzeile sagt jetzt »Summe«.
 
-**Kurzarbeit: Änderung zurückgenommen** (06.09.2026, P-2026-09-06-20).
-P-2026-09-06-16 hatte Kurzarbeit aus der Gesamtsumme genommen, weil die
-Fachregel, die Bugliste (B-038) und das gemessene Verhalten das übereinstimmend
-nahelegten. Fachlich gilt das Gegenteil: **Kurzarbeit zählt als Stunden.**
-Der Code steht wieder wie vorher, der Prüffall dazu ist entfernt, B-107 ist
-zurückgezogen. Was bleibt, ist der Widerspruch in der Dokumentation – siehe
-D-07.
+**Kurzarbeit zählt wie normale Arbeit** (06.09.2026, P-2026-09-06-21).
+Der Code tat vorher beides gleichzeitig: Er zog die Kurzarbeitsstunden vom
+Soll ab **und** schrieb sie gut – vier Stunden Kurzarbeit verbesserten die
+Differenz um acht. Jetzt gilt eins: Das Soll bleibt voll, die Stunden zählen
+wie gearbeitete Zeit, auf dem Zettel stehen sie in ihrer eigenen Spalte. Bei
+4,00 h Kurzarbeit heißt das Soll 176,00 (vorher 172,00) und die Differenz ist
+genau vier Stunden besser. Beide Fachregeln sind richtiggestellt, B-038 ist
+als überholt gekennzeichnet, und
+`scripts/dev/faelle/05_kurzarbeit.php` hält es mit zwölf Fällen fest
+(58 von 58).
+
+Der Weg dahin steht im Verlauf: P-2026-09-06-16 hatte die falsche Hälfte
+entfernt, weil Fachregel und Bugliste die falsche Aussage trugen;
+zurückgenommen in -20.
 
 **Vollständige Durchsicht der Oberfläche** (06.09.2026, P-2026-09-06-04 bis
 -12). Alle Masken, das Terminal online und offline, das Monats-PDF und der
@@ -98,7 +105,7 @@ Webseite (die Android-APK kommt später).
 Fehlersuche.** B-106 ist erledigt (P-2026-08-17-33 offline, -34 online). Der
 Durchklick der Terminal-Abläufe im Browser ist am 06.09.2026 erledigt; alles
 andere wartet auf den Gerätetest, auf eine der offenen Entscheidungen (D-05
-bis D-07) oder auf einen Auftrag.
+oder D-06) oder auf einen Auftrag.
 
 ## Offene Bugs
 
@@ -123,13 +130,6 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
-- **D-07 Kurzarbeit: Regel gegen Rechnung** – fachlich zählt Kurzarbeit als
-  Stunden. `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt 8, behauptet
-  weiterhin das Gegenteil (»zählt nicht als IST, reduziert das Soll«), und
-  `ReportService` zieht Kurzarbeit tatsächlich vom Soll ab (`$sollCalc`
-  Zeile 2249, `$sollShow` Zeile 2284) – beides alter, unangetasteter Code.
-  Genau dieser Widerspruch hat P-2026-09-06-16 verursacht. Zu entscheiden:
-  Regel korrigieren, Sollabzug ansehen, oder beides so lassen.
 - **D-05 Umlaute im Verlauf** – `docs/arbeitsregeln.md` verlangt sie
   ausdrücklich auch dort, `docs/archiv/DEV_PROMPT_HISTORY.md` ist aber
   durchgängig in `ae/oe/ue/ss` geschrieben. Entweder die Regel oder die Datei

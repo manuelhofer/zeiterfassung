@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  * Ziel (T-070, Teil 1):
  * - Kurzarbeit wird im PDF in einer eigenen Spalte ausgewiesen.
- * - Für Saldo/Soll-Berechnung reduziert Kurzarbeit das Soll.
+ * - Für Saldo/Soll zählt Kurzarbeit wie gearbeitete Zeit; das Soll bleibt voll.
  * - Planungen sind firmenweit oder mitarbeiterbezogen möglich.
  * - Mitarbeiter-Plan hat Vorrang vor Firmen-Plan.
  *

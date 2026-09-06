@@ -820,11 +820,16 @@ class TerminalController
                                 $istMinutenTagFuerAnzeige = $parseStundenZuMinuten($t['arbeitszeit_stunden'] ?? '0');
                             }
 
+                            // Kurzarbeit ist dabei: Sie zaehlt wie gearbeitete Zeit
+                            // (Ansage vom 06.09.2026). Ohne sie zeigte der
+                            // Startbildschirm einen Rueckstand, den es nicht gibt -
+                            // das Soll wird fuer Kurzarbeit ja nicht gekuerzt.
                             $istMinutenTagFuerAnzeige += $parseStundenZuMinuten($t['arzt_stunden'] ?? '0')
                                 + $parseStundenZuMinuten($t['krank_lfz_stunden'] ?? '0')
                                 + $parseStundenZuMinuten($t['krank_kk_stunden'] ?? '0')
                                 + $parseStundenZuMinuten($t['urlaub_stunden'] ?? '0')
                                 + $parseStundenZuMinuten($t['feiertag_stunden'] ?? '0')
+                                + $parseStundenZuMinuten($t['kurzarbeit_stunden'] ?? '0')
                                 + $parseStundenZuMinuten($t['sonstige_stunden'] ?? '0');
 
                             if ($datum !== '' && $datum <= $heuteStr) {

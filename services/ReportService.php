@@ -973,7 +973,7 @@ class ReportService
      * - aber NICHT zusätzlich, wenn an diesem Tag tatsächlich gearbeitet wurde.
      *
      * Hinweis:
-     * - Für Saldo/Soll wird Kurzarbeit weiterhin als Soll-Reduktion betrachtet (MasterPrompt).
+     * - Für Saldo/Soll zählt Kurzarbeit wie gearbeitete Zeit; das Soll bleibt voll.
      * - Teil-Kurzarbeit (z. B. 4h) bleibt unangetastet.
      *
      * @param array<int,array<string,mixed>> $tageswerte
@@ -2132,7 +2132,7 @@ class ReportService
         // Monatswerte für Anzeige verlässlich aus Tageswerten ableiten:
         // - IST: Blockweise Summe der IST-Spalte (arbeitsbloecke[].ist_stunden)
         // - Abwesenheiten werden für Summen separat erfasst.
-        // - Kurzarbeit reduziert das Soll, zählt aber **nicht** als IST (MasterPrompt).
+        // - Kurzarbeit zählt wie gearbeitete Zeit und kürzt das Soll nicht.
         $parseStundenZuMinuten = function ($wert): int {
             $s = trim((string)$wert);
             if ($s === '') {
@@ -2204,49 +2204,28 @@ class ReportService
             }
         }
 
+        // Kurzarbeit ist hier dabei: Sie zaehlt wie gearbeitete Zeit (Ansage vom
+        // 06.09.2026). Auf dem Zettel steht sie in ihrer eigenen Spalte, in der
+        // Summe zaehlt sie wie jede andere gutgeschriebene Stunde.
         $istSummeMinutenGesamt = $sumIstMinuten
             + $sumArztMinuten
             + $sumKrankLfzMinuten
             + $sumKrankKkMinuten
             + $sumFeiertagMinuten
+            + $sumKurzarbeitMinuten
             + $sumUrlaubMinuten
             + $sumSonstMinuten;
 
         $istSumme = round($istSummeMinutenGesamt / 60.0, 2);
 
-        // Basis-Soll (Wochentage * Tages-Soll) minus Kurzarbeit-Reduktion (nur Mo-Fr, nicht Feiertag).
-        $baseSollFallback = $this->berechneSollstundenFallback($mitarbeiterId, $start, $betriebsferienTage);
-
-        $kurzarbeitReduktion = 0.0;
-        foreach ($tageswerte as $t) {
-            $datum = (string)($t['datum'] ?? '');
-            if ($datum === '') {
-                continue;
-            }
-
-            try {
-                $dt = new \DateTimeImmutable($datum);
-            } catch (\Throwable $e) {
-                continue;
-            }
-
-            $wochentag = (int)$dt->format('N');
-            if ($wochentag >= 6) {
-                continue;
-            }
-            if ($this->feiertagService->istFeiertag($dt, null)) {
-                continue;
-            }
-
-            $kurzarbeitReduktion += (float)str_replace(',', '.', (string)($t['kurzarbeit_stunden'] ?? '0'));
-        }
-
-        $kurzarbeitReduktion = round($kurzarbeitReduktion, 2);
-        if ($kurzarbeitReduktion > $baseSollFallback) {
-            $kurzarbeitReduktion = $baseSollFallback;
-        }
-
-        $sollCalc = round($baseSollFallback - $kurzarbeitReduktion, 2);
+        // Basis-Soll: Wochentage mal Tages-Soll, ohne Abzug.
+        //
+        // Bis 06.09.2026 wurden hier die Kurzarbeitsstunden abgezogen. Das war
+        // falsch: Kurzarbeit zaehlt wie normale Arbeit und steht auf dem Zettel
+        // in ihrer eigenen Spalte - sie wird gutgeschrieben, nicht vom Soll
+        // genommen. Beides zusammen haette jede Kurzarbeitsstunde doppelt
+        // gewirkt.
+        $sollCalc = $this->berechneSollstundenFallback($mitarbeiterId, $start, $betriebsferienTage);
         if ($sollCalc < 0) {
             $sollCalc = 0.0;
         }
@@ -2266,28 +2245,21 @@ class ReportService
             ];
         } else {
             // Falls Monatswerte vorhanden sind, korrigieren wir die Anzeige-Werte
-            // (IST/Differenz und ggf. Soll bei Kurzarbeit), damit Monatszeile und Tagesliste konsistent sind.
+            // (IST/Differenz und ein fehlendes Soll), damit Monatszeile und
+            // Tagesliste konsistent sind.
             $sollShow = (float)str_replace(',', '.', (string)($monatswerte['sollstunden'] ?? '0'));
             $istDb    = (float)str_replace(',', '.', (string)($monatswerte['iststunden'] ?? '0'));
 
             $override = false;
 
             // Wenn Soll aus der DB fehlt/0 ist, verwenden wir die berechnete Variante.
+            //
+            // Hier stand bis 06.09.2026 zusaetzlich ein Abzug der
+            // Kurzarbeitsstunden vom angezeigten Soll. Er ist entfallen - siehe
+            // die Begruendung bei `$sollCalc` weiter oben.
             if ($sollShow <= 0.0) {
                 $sollShow = $sollCalc;
                 $override = true;
-            } else {
-                // Bei Kurzarbeit: Wenn DB-Soll offensichtlich noch nicht reduziert ist, reduzieren wir für die Anzeige.
-                if ($kurzarbeitReduktion > 0.01) {
-                    $baseSoll = $baseSollFallback;
-                    if (abs($sollShow - $baseSoll) <= 0.02) {
-                        $sollShow = round($sollShow - $kurzarbeitReduktion, 2);
-                        if ($sollShow < 0) {
-                            $sollShow = 0.0;
-                        }
-                        $override = true;
-                    }
-                }
             }
 
             $diffShow = round($istSumme - $sollShow, 2);

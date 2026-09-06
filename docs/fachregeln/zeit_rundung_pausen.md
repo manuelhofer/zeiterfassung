@@ -153,8 +153,10 @@ Korrektur- und Auswertungsfelder:
 - Eigene Spalte im PDF (`kurzarbeit_stunden`).
 - Pflegbar als Zeitraum-Plan (firmenweit oder mitarbeiterbezogen; einzelne Tage,
   Woche, ganzer Monat) und als Tages-Override in der Korrekturmaske.
-- **Kurzarbeit reduziert das Tages-Soll** (keine Minusstunden durch Kurzarbeit);
-  die Stunden zählen **nicht** als IST.
+- **Kurzarbeit zählt wie gearbeitete Zeit** und kürzt das Soll **nicht**. Die
+  Stunden stehen in der eigenen Spalte, nicht in der IST-Spalte, gehen aber in
+  die Monatssumme ein – dadurch entstehen keine Minusstunden durch Kurzarbeit.
+  Siehe [auswertung_und_pdf.md](auswertung_und_pdf.md), Abschnitt 4.
 
 **Sonderurlaub (SoU)**
 
