@@ -970,13 +970,7 @@ class PDFService
             $soll = $this->parseFloat((string)($monatswerte['sollstunden'] ?? '0.00'));
         }
 
-        // Ohne `$sumKurzarbeit` (B-038, `docs/fachregeln/auswertung_und_pdf.md`):
-        // Kurzarbeit reduziert das Soll und zaehlt nicht als IST. `$soll` ist
-        // hier bereits der reduzierte Wert - wer die Stunden zusaetzlich
-        // gutschreibt, zaehlt sie ein zweites Mal. Die Zeile
-        // `Kurzarbeitsstunden` im Summenblock bleibt, sie zeigt die Stunden ja
-        // nur an.
-        $sumAll = $sumIst + $sumArzt + $sumKrankLfz + $sumKrankKk + $sumUrlaub + $sumFeiertag + $sumSonst;
+        $sumAll = $sumIst + $sumArzt + $sumKrankLfz + $sumKrankKk + $sumUrlaub + $sumKurzarbeit + $sumFeiertag + $sumSonst;
         $diff   = $sumAll - $soll;
 
         // Stundenkonto (Gut-/Minusstunden) als externer Saldo bis Ende Vormonat.

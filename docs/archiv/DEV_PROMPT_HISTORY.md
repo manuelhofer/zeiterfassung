@@ -18,6 +18,76 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-06-20 kurzarbeit-zaehlt-doch-als-stunden
+
+### ANLASS
+Rücknahme von P-2026-09-06-16. Manuel: **»Kurzarbeit zählt als Stunden, es
+werden nicht die Sollstunden reduziert. Nichts an der Logik ändern, die passte
+komplett so wie sie war.«**
+
+Damit war die Änderung von -16 falsch. Sie hatte `$sumKurzarbeit` aus der
+Gesamtsumme genommen – in `ReportService` und im `PDFService`. Genau das darf
+nicht sein.
+
+### EINGELESEN
+Woher der Irrtum kam, damit ihn niemand wiederholt – es waren drei Quellen,
+die alle dasselbe sagten:
+
+1. `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt 8:
+   »**Kurzarbeit zählt nicht als IST.** Sie reduziert das Soll (B-038).«
+2. Die Bugliste weiter unten in dieser Datei, **B-038**: »Monatsübersicht:
+   ›Ist (gesamt)‹ zählte Kurzarbeit fälschlich als IST (MasterPrompt:
+   Kurzarbeit reduziert Soll, nicht IST). DONE in P-2026-01-05-13.«
+3. Das gemessene Verhalten: Mit vier Stunden Kurzarbeit sank das ausgewiesene
+   Soll von 169,40 auf 165,40.
+
+Drei Quellen, eine Aussage – und trotzdem nicht die fachliche Wahrheit. Was
+hier fehlte, war die Rückfrage, bevor an einer Saldenrechnung etwas geändert
+wird. Eine Fachregel ist eine Aufzeichnung, keine Zusage; wenn Rechnung und
+Regel sich widersprechen, entscheidet nicht die Regel, sondern der Betrieb.
+
+### DATEIEN
+- `services/ReportService.php`
+- `services/PDFService.php`
+- `scripts/dev/faelle/05_kurzarbeit.php` (entfernt)
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+`services/ReportService.php` und `services/PDFService.php` sind zeichengleich
+mit dem Stand vor P-2026-09-06-16.
+
+### DONE
+- Beide Dateien aus dem Stand vor -16 zurückgeholt; `git diff` gegen jenen
+  Stand ist leer. `$sumKurzarbeit` bzw. `$sumKurzarbeitMinuten` stehen wieder
+  in der Gesamtsumme.
+- Der Prüffall `05_kurzarbeit.php` ist entfernt. Er hielt die falsche Regel
+  fest – ein Prüffall, der das Falsche festschreibt, ist schlimmer als keiner.
+- **B-107 zurückgezogen**: Es war kein Fehler. Der Eintrag in der Bugliste ist
+  entsprechend gekennzeichnet, nicht gelöscht.
+
+### TEST
+`git diff 4d2f576~1 -- services/ReportService.php services/PDFService.php`
+ist leer. `php -l` auf beiden Dateien. Fachlogik-Prüfskript wieder bei 46 von
+46 (die acht Fälle des entfernten Prüffalls fallen weg).
+
+### NICHT ERREICHT – und eine offene Frage
+Zwei Dinge bleiben stehen, **absichtlich unangetastet**, weil »nichts an der
+Logik ändern« gilt:
+
+1. `services/ReportService.php` zieht Kurzarbeit vom Soll ab – im
+   Rückfallweg über `$sollCalc = $baseSollFallback - $kurzarbeitReduktion`
+   (Zeile 2249) und im Normalweg über `$sollShow` (Zeile 2284). Das ist
+   **alter Code, nicht von -16 angefasst** und jetzt genauso wie vorher.
+2. `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt 8, sagt weiterhin das
+   Gegenteil dessen, was fachlich gilt.
+
+Beides zusammen ist die Falle, in die -16 gelaufen ist. Solange die Regel das
+eine sagt und der Betrieb das andere will, tappt der Nächste genauso hinein.
+Was daraus wird – Regel korrigieren, Sollabzug ansehen, oder beides so
+lassen –, ist eine Entscheidung und steht als **D-07** im Snapshot.
+
+
 ## P-2026-09-06-19 fehlerseiten-mit-ausgang
 
 ### ANLASS
@@ -167,8 +237,9 @@ kam ein zweites Problem dazu: Das Wort »Iststunden« stand auf der Seite für
 im Block darunter für die IST-Spalte allein (33,00).
 
 Die dritte Frage aus D-04 – ob die Zahlen überhaupt die berechneten sind –
-hat einen echten Fehler zutage gefördert; der ist in P-2026-09-06-16 (B-107)
-behoben und nicht Teil dieses Patches.
+führte zu P-2026-09-06-16. Der dort vermutete Fehler war keiner; der Patch
+ist in P-2026-09-06-20 zurückgenommen. Dieser Patch hier bleibt davon
+unberührt: Er ändert nur Schreibweise und Beschriftung, keine Rechnung.
 
 ### EINGELESEN
 - `services/ReportService.php`: `$monatswerte['iststunden']` ist
@@ -211,6 +282,11 @@ Rest von D-04 im Snapshot.
 
 
 ## P-2026-09-06-16 kurzarbeit-zaehlt-nicht-zweimal
+
+> **ZURÜCKGENOMMEN in P-2026-09-06-20.** Die Annahme dieses Eintrags –
+> Kurzarbeit zähle nicht als IST – ist fachlich falsch. Kurzarbeit zählt als
+> Stunden. Der Code steht wieder wie vorher. Der Eintrag bleibt stehen,
+> damit die Fehlannahme nachvollziehbar ist.
 
 ### ANLASS
 Beim Prüfen der Zahlen für D-04 (»sind das wirklich die berechneten Werte?«)
@@ -19295,7 +19371,7 @@ Chronologisch gewachsen, hier nur noch zum Nachschlagen. Die Fachregeln, die
 aus diesen Fehlern folgen, stehen inzwischen in `docs/fachregeln/` – dort
 werden sie auch gelesen.
 
-- **B-107:** Monatszusammenfassung und Monats-PDF zählten Kurzarbeit als IST, obwohl sie oben schon das Soll reduziert hatte (Doppelzählung, Differenz um das Doppelte verbessert). Die Kopfzeile der Monatsübersicht rechnete richtig – dieselbe Seite zeigte zwei Ergebnisse. Rückfall von **B-038**, das 2026-01-05 nur in der Kopfzeile behoben worden war. **DONE in P-2026-09-06-16**, mit Prüffall `scripts/dev/faelle/05_kurzarbeit.php`.
+- **B-107 (ZURÜCKGEZOGEN, kein Fehler – siehe P-2026-09-06-20):** Monatszusammenfassung und Monats-PDF zählten Kurzarbeit als IST, obwohl sie oben schon das Soll reduziert hatte (Doppelzählung, Differenz um das Doppelte verbessert). Die Kopfzeile der Monatsübersicht rechnete richtig – dieselbe Seite zeigte zwei Ergebnisse. Rückfall von **B-038**, das 2026-01-05 nur in der Kopfzeile behoben worden war. **DONE in P-2026-09-06-16**, mit Prüffall `scripts/dev/faelle/05_kurzarbeit.php`.
 - **B-091:** Monatsübersicht brach im laufenden Monat mit einem Fatal ab (`$abschlussOptionMarker` nur im Vergangenheits-Zweig gesetzt). Regression aus P-2026-08-08-19. **DONE in P-2026-08-08-24**.
 - **B-089:** Maschinen-Barcode wurde in der Bearbeitungsmaske nie angezeigt, weil der Controller eine abweichende URL-Logik nutzte und bei leerem `maschinen_qr_url` immer `''` lieferte. **DONE in P-2026-08-08-03**.
 - **B-090:** Mitgelieferte Bibliothek `services/phpqrcode` erzeugte PHP-Deprecations und Datei-Warnungen bei jeder QR-Erzeugung (Pflichtparameter hinter optionalen Parametern, dynamische Eigenschaft `$cmyk`, `ImageDestroy()`, fehlendes Cache-Verzeichnis). **DONE in P-2026-08-08-04**.

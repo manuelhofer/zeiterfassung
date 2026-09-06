@@ -17,15 +17,13 @@ P-2026-09-06-17). Kopfzeile und Summenblock benutzen jetzt das Komma wie das
 PDF. Dabei hieß »Iststunden« auf derselben Seite zweierlei – in der Kopfzeile
 die Gesamtsumme, darunter die IST-Spalte; die Kopfzeile sagt jetzt »Summe«.
 
-**Kurzarbeit wurde doppelt gezählt** (06.09.2026, P-2026-09-06-16, B-107).
-Gefunden beim Nachrechnen der Zahlen für D-04: Ein Monat mit 4,00 h
-Kurzarbeit zeigte in der Kopfzeile der Monatsübersicht -124,70, in der
-Zusammenfassung daneben und im Monats-PDF aber -120,70. Die Fachregel ist
-eindeutig – Kurzarbeit reduziert das Soll und zählt nicht als IST –, und das
-Soll wurde auch reduziert; Zusammenfassung und PDF schrieben die Stunden
-zusätzlich gut. Rückfall von B-038, das seinerzeit nur an einer der drei
-Rechenstellen behoben worden war. Jetzt rechnen alle drei gleich, und
-`scripts/dev/faelle/05_kurzarbeit.php` hält es fest (54 von 54).
+**Kurzarbeit: Änderung zurückgenommen** (06.09.2026, P-2026-09-06-20).
+P-2026-09-06-16 hatte Kurzarbeit aus der Gesamtsumme genommen, weil die
+Fachregel, die Bugliste (B-038) und das gemessene Verhalten das übereinstimmend
+nahelegten. Fachlich gilt das Gegenteil: **Kurzarbeit zählt als Stunden.**
+Der Code steht wieder wie vorher, der Prüffall dazu ist entfernt, B-107 ist
+zurückgezogen. Was bleibt, ist der Widerspruch in der Dokumentation – siehe
+D-07.
 
 **Vollständige Durchsicht der Oberfläche** (06.09.2026, P-2026-09-06-04 bis
 -12). Alle Masken, das Terminal online und offline, das Monats-PDF und der
@@ -99,8 +97,8 @@ Webseite (die Android-APK kommt später).
 **Kein offener Bug – der nächste Schritt daneben ist eine Entscheidung, keine
 Fehlersuche.** B-106 ist erledigt (P-2026-08-17-33 offline, -34 online). Der
 Durchklick der Terminal-Abläufe im Browser ist am 06.09.2026 erledigt; alles
-andere wartet auf den Gerätetest, auf eine der Entscheidungen D-01 bis D-06
-oder auf einen Auftrag.
+andere wartet auf den Gerätetest, auf eine der offenen Entscheidungen (D-05
+bis D-07) oder auf einen Auftrag.
 
 ## Offene Bugs
 
@@ -125,9 +123,13 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
-- **D-04 (Rest) Abkürzung `BF`** – »Urlaubstage (abzgl. BF)« und »BF (Rest
-  Jahr)« stehen an drei Stellen ohne Erklärung. Ausschreiben hieße, es auch
-  im PDF zu tun, sonst laufen die Texte auseinander.
+- **D-07 Kurzarbeit: Regel gegen Rechnung** – fachlich zählt Kurzarbeit als
+  Stunden. `docs/fachregeln/auswertung_und_pdf.md`, Abschnitt 8, behauptet
+  weiterhin das Gegenteil (»zählt nicht als IST, reduziert das Soll«), und
+  `ReportService` zieht Kurzarbeit tatsächlich vom Soll ab (`$sollCalc`
+  Zeile 2249, `$sollShow` Zeile 2284) – beides alter, unangetasteter Code.
+  Genau dieser Widerspruch hat P-2026-09-06-16 verursacht. Zu entscheiden:
+  Regel korrigieren, Sollabzug ansehen, oder beides so lassen.
 - **D-05 Umlaute im Verlauf** – `docs/arbeitsregeln.md` verlangt sie
   ausdrücklich auch dort, `docs/archiv/DEV_PROMPT_HISTORY.md` ist aber
   durchgängig in `ae/oe/ue/ss` geschrieben. Entweder die Regel oder die Datei
