@@ -18,6 +18,77 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-09 standardrundung-folgt-der-betrieblichen-regel
+
+### ANLASS
+`docs/fachregeln/zeit_rundung_pausen.md`, Abschnitt 2, nennt die betriebliche
+Regel mit zwei Beispielen: **Ankunft 05:02 → bezahlt ab 05:30**, **Gehen 15:14
+→ 15:00**. Die mitgelieferten Standardregeln taten das Gegenteil: Beide
+Bereiche standen auf `naechstgelegen`, damit wurde aus 05:02 die Zeit 05:00 und
+aus 15:14 die Zeit 15:15 – rund 45 Minuten pro Tag mehr als vorgesehen.
+
+Manuel dazu: **»Die Rundungsregeln sind da falsch.«** Vor 07:00 gilt der
+Halbstundentakt, wer zwei Minuten zu spät kommt, wartet 28 Minuten; ab 07:00
+der Viertelstundentakt, dann sind es 13 Minuten.
+
+### EINGELESEN
+- `services/RundungsService.php`, `seedDefaultRegelnWennLeer()` – zwei Regeln
+  mit `gilt_fuer = beide`.
+- `wendeRegelAn()` – `auf`, `ab`, `naechstgelegen` sind alle vorhanden; es
+  fehlte nur die Anwendung.
+- `scripts/dev/faelle/01_rundung.php` – prüfte den Mechanismus gründlich, aber
+  mit einem selbst gesetzten Regelsatz. Die **Standardregeln** hat nie ein Fall
+  angefasst; genau deshalb fiel der Widerspruch zur Fachregel nicht auf.
+
+### DATEIEN
+- `services/RundungsService.php`
+- `scripts/dev/faelle/01_rundung.php`
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Eine frische Installation rundet 05:02 (Kommen) auf 05:30 und 15:14 (Gehen)
+auf 15:00 – die beiden Beispiele der Fachregel.
+
+### DONE
+- Der Standard sind jetzt **vier** Regeln statt zwei: je Bereich eine fürs
+  Kommen (`auf`) und eine fürs Gehen (`ab`). Mit `gilt_fuer = beide` ließe sich
+  die Richtung nicht gegenläufig setzen.
+- `RundungsService::regelnNeuLaden()` ergänzt. Im Web ändert das nichts – jede
+  Anfrage baut den Dienst neu auf –, aber das Prüfskript rechnet mehrere
+  Regelsätze nacheinander durch und brauchte einen Weg, die Regeln neu zu
+  lesen.
+- Fachregel um eine Tabelle des Standards ergänzt, samt Hinweis, dass eine
+  bestehende Installation ihre Regeln behält und wo geändert wird.
+
+### TEST
+Tabelle geleert, Seed ausgelöst, gemessen:
+
+| Eingabe | Typ | Ergebnis | erwartet |
+| --- | --- | --- | --- |
+| 05:02 | kommen | 05:30 | 05:30 |
+| 07:02 | kommen | 07:15 | 07:15 |
+| 06:58 | kommen | 07:00 | 07:00 |
+| 07:00 | kommen | 07:00 | 07:00 |
+| 15:14 | gehen | 15:00 | 15:00 |
+| 15:00 | gehen | 15:00 | 15:00 |
+
+Sieben Prüffälle ergänzt (Anzahl der Regeln plus die sechs Zeiten),
+Skript 82 von 82.
+
+### NICHT ERREICHT
+**Bestehende Installationen ändern sich nicht.** Der Seed greift nur bei leerer
+Tabelle; wer die alten zwei Regeln in der Datenbank hat, behält sie und muss
+sie unter »Verwaltung → Rundungsregeln« anpassen. Für den Praxis-Test heißt
+das: einmal nachsehen, ob dort vier Regeln stehen.
+
+Die Bereichsgrenze bleibt bei **07:00**, wie in der Fachregel. Manuel nannte im
+Gespräch »vor 6 Uhr«, im selben Satz aber »ab, ich glaub, ab 7 Uhr« – und sein
+Rechenbeispiel (zwei Minuten zu spät, 28 Minuten warten) passt zu beidem. Wenn
+die Grenze woanders liegt, ist das eine Zeile in der Regeltabelle.
+
+
 ## P-2026-09-07-08 nachtschicht-mit-falschem-datum-wird-erkannt
 
 ### ANLASS

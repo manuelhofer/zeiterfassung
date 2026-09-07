@@ -36,6 +36,19 @@ class RundungsService
     }
 
     /**
+     * Liest die Regeln neu aus der Datenbank.
+     *
+     * Im Web spielt das keine Rolle - jede Anfrage baut den Dienst neu auf.
+     * Gebraucht wird es dort, wo ein Prozess länger lebt als eine Anfrage und
+     * die Regeln zwischendurch geändert werden: im Fachlogik-Prüfskript, das
+     * mehrere Regelsätze nacheinander durchrechnet.
+     */
+    public function regelnNeuLaden(): void
+    {
+        $this->ladeRegeln();
+    }
+
+    /**
      * Lädt alle aktiven Regeln in den Cache.
      */
     private function ladeRegeln(): void
@@ -62,9 +75,22 @@ class RundungsService
     /**
      * Legt Default-Rundungsregeln an, wenn die Tabelle `zeit_rundungsregel` leer ist.
      *
-     * Default (gemäß Projektvorgabe):
-     * - 00:00–07:00 → 30 Minuten (nächstgelegen)
-     * - 07:00–23:59 → 15 Minuten (nächstgelegen)
+     * Default (betriebliche Regel, siehe
+     * `docs/fachregeln/zeit_rundung_pausen.md`, Abschnitt 2):
+     * - 00:00–07:00 → 30 Minuten, **Kommen auf, Gehen ab**
+     * - 07:00–24:00 → 15 Minuten, **Kommen auf, Gehen ab**
+     *
+     * Beispiele: Ankunft 05:02 → bezahlt ab 05:30; Ankunft 07:02 → ab 07:15;
+     * Feierabend 15:14 → 15:00.
+     *
+     * Bis 07.09.2026 stand hier für beide Bereiche `naechstgelegen`. Damit
+     * wurde 05:02 zu 05:00 und 15:14 zu 15:15 – das Gegenteil der Regel, und
+     * pro Tag rund 45 Minuten mehr als vorgesehen. Aufgefallen ist es, weil
+     * die Fachregel ihr Beispiel nannte und das Programm es nicht erfüllte.
+     *
+     * **Diese Werte gelten nur für eine leere Tabelle.** Eine bestehende
+     * Installation behält ihre Regeln; dort wird unter »Verwaltung →
+     * Rundungsregeln« geändert.
      *
      * Hinweis:
      * - Für den letzten Bereich wird `bis_uhrzeit = 23:59:59` genutzt.
@@ -83,29 +109,36 @@ class RundungsService
                 return false;
             }
 
-            $sql = 'INSERT INTO zeit_rundungsregel
+            // Je Bereich zwei Regeln: eine fuers Kommen, eine fuers Gehen. Die
+            // Richtung ist der ganze Punkt - mit `beide` liesse sie sich nicht
+            // gegenlaeufig setzen.
+            $defaults = [
+                ['00:00:00', '07:00:00', 30, 'auf', 'kommen', 1,
+                 'Standard: Kommen vor 07:00 auf die nächste halbe Stunde aufrunden (05:02 → 05:30)'],
+                ['00:00:00', '07:00:00', 30, 'ab', 'gehen', 2,
+                 'Standard: Gehen vor 07:00 auf die halbe Stunde abrunden'],
+                ['07:00:00', '23:59:59', 15, 'auf', 'kommen', 3,
+                 'Standard: Kommen ab 07:00 auf die nächste Viertelstunde aufrunden (07:02 → 07:15)'],
+                ['07:00:00', '23:59:59', 15, 'ab', 'gehen', 4,
+                 'Standard: Gehen ab 07:00 auf die Viertelstunde abrunden (15:14 → 15:00)'],
+            ];
+
+            foreach ($defaults as [$von, $bis, $einheit, $richtung, $giltFuer, $prio, $beschreibung]) {
+                $db->ausfuehren(
+                    'INSERT INTO zeit_rundungsregel
                         (von_uhrzeit, bis_uhrzeit, einheit_minuten, richtung, gilt_fuer, prioritaet, aktiv, beschreibung)
-                    VALUES
-                        (:von1, :bis1, :einheit1, :richtung1, :gilt1, :prio1, 1, :besch1),
-                        (:von2, :bis2, :einheit2, :richtung2, :gilt2, :prio2, 1, :besch2)';
-
-            $db->ausfuehren($sql, [
-                'von1'      => '00:00:00',
-                'bis1'      => '07:00:00',
-                'einheit1'  => 30,
-                'richtung1' => 'naechstgelegen',
-                'gilt1'     => 'beide',
-                'prio1'     => 1,
-                'besch1'    => 'Standard: 00:00–07:00 auf 30 Minuten runden (nächstgelegen)',
-
-                'von2'      => '07:00:00',
-                'bis2'      => '23:59:59',
-                'einheit2'  => 15,
-                'richtung2' => 'naechstgelegen',
-                'gilt2'     => 'beide',
-                'prio2'     => 2,
-                'besch2'    => 'Standard: 07:00–24:00 auf 15 Minuten runden (nächstgelegen)',
-            ]);
+                     VALUES (:von, :bis, :einheit, :richtung, :gilt, :prio, 1, :beschreibung)',
+                    [
+                        'von'          => $von,
+                        'bis'          => $bis,
+                        'einheit'      => $einheit,
+                        'richtung'     => $richtung,
+                        'gilt'         => $giltFuer,
+                        'prio'         => $prio,
+                        'beschreibung' => $beschreibung,
+                    ]
+                );
+            }
 
             Logger::info('Default-Zeit-Rundungsregeln wurden automatisch angelegt (Tabelle war leer).', [], null, null, 'rundung');
 

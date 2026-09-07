@@ -1,5 +1,11 @@
 ## Nächster Schritt (konkret)
 
+**Die Standardrundung folgt der betrieblichen Regel** (07.09.2026,
+P-2026-09-07-09). Der Seed stand auf »nächstgelegen« und machte aus 05:02 die
+Zeit 05:00 statt 05:30 – rund 45 Minuten pro Tag zu viel. Jetzt vier Regeln:
+Kommen auf, Gehen ab. **Bestehende Installationen behalten ihre Regeln** und
+müssen einmal unter »Verwaltung → Rundungsregeln« nachsehen.
+
 **Nachtschicht mit falschem Datum wird erkannt** (07.09.2026,
 P-2026-09-07-08). Kommen 22:00 und Gehen 06:00 am selben Datum ergaben 0,00 h;
 der vorgesehene Reparaturzweig war unerreichbar, weil die Buchungen nach Zeit

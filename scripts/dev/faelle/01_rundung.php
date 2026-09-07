@@ -51,6 +51,7 @@ return static function (Pruefgruppe $gruppe): void {
     }
 
     $rundung = RundungsService::getInstanz();
+    $rundung->regelnNeuLaden();
 
     /**
      * @param string $zeit  'HH:MM' am 15.06.2026 (ein Montag, kein Feiertag)
@@ -97,4 +98,32 @@ return static function (Pruefgruppe $gruppe): void {
 
     // --- Kein gueltiger Typ: keine Rundung ----------------------------------
     $gruppe->pruefe('Typ "mittag" wird nicht gerundet', '07:03', $runde('07:03', 'mittag'));
+
+    // -----------------------------------------------------------------
+    // Die mitgelieferten Standardregeln (Seed bei leerer Tabelle)
+    // -----------------------------------------------------------------
+    // Sie sollen genau das tun, was `docs/fachregeln/zeit_rundung_pausen.md`,
+    // Abschnitt 2, als betriebliche Regel beschreibt. Bis 07.09.2026 taten sie
+    // das Gegenteil (`naechstgelegen` in beide Richtungen), und niemandem fiel
+    // es auf, weil kein Fall die Beispiele der Regel nachrechnete.
+    $db->ausfuehren('DELETE FROM zeit_rundungsregel');
+    $rundung->regelnNeuLaden(); // legt die Defaults an, weil die Tabelle leer ist
+
+    $gruppe->pruefe(
+        'Standard: vier Regeln, je Bereich eine fuer Kommen und eine fuers Gehen',
+        4,
+        (int)($db->fetchEine('SELECT COUNT(*) AS c FROM zeit_rundungsregel')['c'] ?? 0)
+    );
+
+    // Die beiden Beispiele aus der Fachregel, woertlich.
+    $gruppe->pruefe('Standard: Ankunft 05:02 wird zu 05:30', '05:30', $runde('05:02', 'kommen'));
+    $gruppe->pruefe('Standard: Gehen 15:14 wird zu 15:00', '15:00', $runde('15:14', 'gehen'));
+
+    // Der Bereichswechsel um 07:00 und die Viertelstunde danach.
+    $gruppe->pruefe('Standard: Ankunft 07:02 wird zu 07:15', '07:15', $runde('07:02', 'kommen'));
+    $gruppe->pruefe('Standard: Ankunft 06:58 wird zu 07:00', '07:00', $runde('06:58', 'kommen'));
+
+    // Wer punktgenau stempelt, verliert nichts.
+    $gruppe->pruefe('Standard: Ankunft 07:00 bleibt 07:00', '07:00', $runde('07:00', 'kommen'));
+    $gruppe->pruefe('Standard: Gehen 15:00 bleibt 15:00', '15:00', $runde('15:00', 'gehen'));
 };

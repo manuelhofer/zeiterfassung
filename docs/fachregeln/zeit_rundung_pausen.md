@@ -37,6 +37,27 @@ Umsetzung über Tabelle `zeit_rundungsregel`: `von_uhrzeit`, `bis_uhrzeit`,
 `einheit_minuten`, `richtung` (`auf` | `ab` | `naechstgelegen`), `gilt_fuer`
 (`kommen` | `gehen` | `beide`), `prioritaet`.
 
+**Der mitgelieferte Standard** (angelegt, wenn die Tabelle leer ist) bildet
+genau dieses Beispiel ab – vier Regeln, je Bereich eine fürs Kommen und eine
+fürs Gehen:
+
+| von | bis | Einheit | Richtung | gilt für |
+| --- | --- | --- | --- | --- |
+| 00:00 | 07:00 | 30 min | auf | kommen |
+| 00:00 | 07:00 | 30 min | ab | gehen |
+| 07:00 | 24:00 | 15 min | auf | kommen |
+| 07:00 | 24:00 | 15 min | ab | gehen |
+
+Die Richtung ist der ganze Punkt: Mit `gilt_fuer = beide` ließe sie sich nicht
+gegenläufig setzen. Bis 07.09.2026 stand als Standard `naechstgelegen` für
+beide Richtungen – damit wurde aus 05:02 die Zeit 05:00 und aus 15:14 die Zeit
+15:15, also rund 45 Minuten pro Tag mehr als die Regel vorsieht.
+
+Andere Betriebe können andere Regeln haben; geändert wird unter **Verwaltung →
+Rundungsregeln**. Eine bestehende Installation behält ihre Regeln, der Standard
+greift nur bei leerer Tabelle. Die Beispiele oben sind als Prüffälle
+festgehalten (`scripts/dev/faelle/01_rundung.php`).
+
 Der `RundungsService` berechnet daraus `kommen_korr`, `gehen_korr` und die
 resultierenden `ist_stunden`.
 
