@@ -551,12 +551,31 @@ foreach ($buchungen as $b) {
         <?php endif; ?>
 
         <?php if (!$pauseOverrideAktiv && $pauseAutoStunden !== ''): ?>
-            <div class="muted" style="margin: 0 0 10px 0;">
-                Automatische Pause nach Regeln: <strong><?php echo htmlspecialchars(str_replace('.', ',', (string)$pauseAutoStunden), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Stunden</strong>
-                <?php if ($pauseAutoEntscheidungNoetig && $pauseAutoVorschlagMin > 0): ?>
-                    <span style="margin-left: 8px;">(Pausenentscheidung nötig; Auto-Vorschlag: <?php echo htmlspecialchars(str_replace('.', ',', number_format($pauseAutoVorschlagMin / 60.0, 2, '.', '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Stunden)</span>
-                <?php endif; ?>
-            </div>
+            <?php
+                $pauseAutoText = str_replace('.', ',', (string)$pauseAutoStunden);
+                $pauseVorschlagText = str_replace('.', ',', number_format($pauseAutoVorschlagMin / 60.0, 2, '.', ''));
+            ?>
+            <?php if ($pauseAutoEntscheidungNoetig && $pauseAutoVorschlagMin > 0): ?>
+                <?php /* Vorher stand hier »Automatische Pause nach Regeln: 0,00 Stunden
+                        (Pausenentscheidung nötig; Auto-Vorschlag: 0,75 Stunden)« - zwei
+                        Zahlen, die sich widersprechen, ohne zu sagen, was zu entscheiden
+                        ist und wo. */ ?>
+                <div class="notice" style="margin: 0 0 10px 0;">
+                    <strong>Pause offen – hier ist eine Entscheidung nötig.</strong>
+                    Der Tag liegt knapp an der Sechs-Stunden-Grenze. Ob tatsächlich Pause
+                    gemacht wurde, kann das System nicht wissen, deshalb wird bis zur
+                    Entscheidung <strong>keine Pause abgezogen</strong>. Abzuziehen wären
+                    <strong><?php echo htmlspecialchars($pauseVorschlagText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Stunden</strong>.
+                    Entschieden wird auf dem <a href="?seite=dashboard">Dashboard</a> unter
+                    »Pausen-Entscheidung nötig« – oder hier unten von Hand über den
+                    Pausen-Override.
+                </div>
+            <?php else: ?>
+                <div class="muted" style="margin: 0 0 10px 0;">
+                    Automatisch abgezogene Pause nach den Regeln:
+                    <strong><?php echo htmlspecialchars($pauseAutoText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Stunden</strong>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
 
         <form method="post" style="margin: 8px 0 18px 0;">

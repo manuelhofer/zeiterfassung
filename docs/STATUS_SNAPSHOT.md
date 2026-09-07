@@ -1,5 +1,11 @@
 ## Nächster Schritt (konkret)
 
+**Die Pausenentscheidung erklärt sich selbst** (07.09.2026, P-2026-09-07-03).
+Die Tagesansicht sagte »Automatische Pause nach Regeln: 0,00 Stunden
+(Pausenentscheidung nötig; Auto-Vorschlag: 0,75 Stunden)« – zwei Zahlen, die
+sich widersprechen. Jetzt steht dort, was los ist, warum, wie viel es wäre und
+wo entschieden wird.
+
 **Die Tagesansicht sagt jetzt, was fehlt** (07.09.2026, P-2026-09-07-02). Ein
 »Gehen« ohne »Kommen« stand dort als gewöhnliche Zeile, obwohl es nicht in die
 Arbeitszeit zählt. Jetzt nennt ein roter Kasten die Lücke und die betroffene

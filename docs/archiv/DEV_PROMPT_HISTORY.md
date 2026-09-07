@@ -18,6 +18,62 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-03 pausenentscheidung-erklaert-sich
+
+### ANLASS
+An der Sechs-Stunden-Grenze zieht das System bewusst **keine** Pause ab, bis
+ein Mensch entschieden hat, ob eine gemacht wurde (T-081). Die Tagesansicht
+sagte dazu:
+
+> Automatische Pause nach Regeln: **0,00 Stunden**
+> (Pausenentscheidung nötig; Auto-Vorschlag: 0,75 Stunden)
+
+Zwei Zahlen, die sich widersprechen, in einem grauen Nebensatz – ohne zu
+sagen, **was** zu entscheiden ist, **warum** und **wo**. Wer die Regel nicht
+kennt, liest daraus »die Regeln ergeben keine Pause« und wundert sich über die
+Klammer. Das Dashboard macht es längst richtig (»Achtung: Pausen-Entscheidung
+nötig – in diesen Fällen wird aktuell keine Pause abgezogen, bis entschieden
+wurde«); die Maske, in der man den Tag vor sich hat, machte es nicht.
+
+### EINGELESEN
+- `services/PausenService.php`,
+  `istPausenEntscheidungNoetigNaheSchwelle()` – wann der Fall eintritt.
+- `views/dashboard/index.php` – wie das Dashboard es formuliert und wo
+  entschieden wird.
+- `views/zeit/tagesansicht.php` – die alte Zeile.
+
+### DATEIEN
+- `views/zeit/tagesansicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Tag von 07:00 bis 13:15 zeigt in der Tagesansicht einen Hinweiskasten, der
+sagt, dass keine Pause abgezogen wird, wie viele Stunden es wären und wo
+entschieden wird.
+
+### DONE
+- Der Grenzfall bekommt einen eigenen Hinweiskasten statt der grauen Zeile:
+  was los ist, warum das System es nicht selbst entscheiden kann, dass bis
+  dahin **keine** Pause abgezogen wird, wie viel es wäre, und der Verweis aufs
+  Dashboard bzw. auf den Pausen-Override darunter.
+- Der Normalfall bleibt eine ruhige Zeile, heißt jetzt aber »Automatisch
+  **abgezogene** Pause nach den Regeln« – vorher stand da »Automatische Pause«,
+  was offenließ, ob sie schon abgezogen ist.
+
+### TEST
+- 07:00–13:15 (6h15, Grenzfall): Kasten erscheint, nennt »0,50 Stunden« als
+  das, was abzuziehen wäre, und den Weg zum Dashboard.
+- 07:00–16:00 (9h, kein Grenzfall): ruhige Zeile »Automatisch abgezogene Pause
+  nach den Regeln: 0,50 Stunden«.
+`php -l`.
+
+### NICHT ERREICHT
+Der Pausen-Override darunter bleibt wie er ist. Ein Knopf »Pause wurde
+gemacht / wurde nicht gemacht« direkt in der Tagesansicht wäre der kürzere
+Weg als der Umweg übers Dashboard – das ist eine eigene Ergänzung.
+
+
 ## P-2026-09-07-02 tagesansicht-sagt-was-fehlt
 
 ### ANLASS
