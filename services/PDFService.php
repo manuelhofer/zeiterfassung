@@ -610,6 +610,10 @@ class PDFService
 
         $bemerkungen = [];
 
+        // Fuer die FEHLT-Markierung: Ein Tag in der Zukunft oder heute darf keine
+        // Luecke haben - da fehlt noch nichts, da ist noch nicht Feierabend.
+        $heuteIsoPdf = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin')))->format('Y-m-d');
+
         for ($day = 1; $day <= $daysInMonth; $day++) {
             $ymd = sprintf('%04d-%02d-%02d', $jahr, $monat, $day);
             $dt = new \DateTimeImmutable($ymd);
@@ -857,6 +861,25 @@ class PDFService
                 }
                 if ($istNachtshiftBlock && $gehenRoh === '' && $kommenRoh !== '') {
                     $gehenRoh = '00:00';
+                }
+
+                // Unvollstaendiger Stempel: Bis 07.09.2026 blieb die Spalte
+                // einfach leer. Die Monatsuebersicht schreibt dort seit jeher
+                // FEHLT - auf dem Blatt, das den Betrieb verlaesst, fehlte
+                // genau dieser Hinweis. Wer eine leere Zelle sieht, haelt sie
+                // fuer eine Kleinigkeit; "FEHLT" ist eine Aufforderung.
+                //
+                // Nur fuer vergangene Tage: Wer heute um zehn nachsieht, hat
+                // natuerlich noch kein Gehen.
+                if ($ymd < $heuteIsoPdf) {
+                    $hatEinsVonBeiden = ($kommenRoh !== '' xor $gehenRoh !== '');
+                    if ($hatEinsVonBeiden) {
+                        if ($kommenRoh === '') {
+                            $kommenRoh = 'FEHLT';
+                        } else {
+                            $gehenRoh = 'FEHLT';
+                        }
+                    }
                 }
 
                 $pauseBlock = '';

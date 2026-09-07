@@ -1,5 +1,9 @@
 ## Nächster Schritt (konkret)
 
+**Das Monats-PDF markiert fehlende Stempel** (07.09.2026, P-2026-09-07-11).
+Die Monatsübersicht schreibt dort seit jeher »FEHLT«, das PDF ließ die Spalte
+leer – auf dem Blatt, das den Betrieb verlässt, fehlte der Hinweis.
+
 **Die Tagesansicht zeigt das Tagesergebnis** (07.09.2026, P-2026-09-07-10). In
 der Maske, in der Zeiten korrigiert werden, stand nirgends, was der Tag ergibt.
 Jetzt steht dort Arbeitszeit, Pause und die Abwesenheiten – aus derselben

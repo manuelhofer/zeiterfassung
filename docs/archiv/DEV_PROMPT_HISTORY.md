@@ -18,6 +18,64 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-11 monats-pdf-markiert-fehlende-stempel
+
+### ANLASS
+Die Monatsübersicht schreibt seit jeher **FEHLT** in die Spalte, wenn an einem
+vergangenen Tag ein Kommen oder ein Gehen fehlt – dazu ein ⚠ an der Datumszelle
+und einen Hinweis über der Tabelle. Das Monats-PDF kannte diese Markierung
+nicht: Die Gegensuche nach »FEHLT« in `services/PDFService.php` war leer, die
+Spalte blieb einfach leer. Auf dem Blatt, das den Betrieb verlässt, fehlte
+genau der Hinweis, den die Maske gibt. Eine leere Zelle hält man für eine
+Kleinigkeit; »FEHLT« ist eine Aufforderung.
+
+In P-2026-09-07-01 notiert, von Manuel zur Umsetzung freigegeben.
+
+### EINGELESEN
+- `views/report/monatsuebersicht.php` – wann dort `FEHLT` steht: vergangener
+  Tag, Stempel vorhanden, einer von beiden fehlt, und keine erkannte
+  Nachtschicht.
+- `services/PDFService.php`, die Blockschleife und die Behandlung der
+  Nachtschicht-Blöcke (dort wird `00:00` eingesetzt, die haben also beide
+  Zeiten und bleiben unberührt).
+
+### DATEIEN
+- `services/PDFService.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein vergangener Tag mit nur einem »Gehen« zeigt im Monats-PDF in der Spalte
+»An« das Wort **FEHLT** statt einer leeren Zelle.
+
+### DONE
+- Hat ein Block an einem **vergangenen** Tag genau eine der beiden Zeiten,
+  steht in der leeren Spalte `FEHLT`.
+- Heute und Zukunft bleiben unberührt – wer mittags nachsieht, hat
+  selbstverständlich noch kein Gehen.
+- Nachtschicht-Hälften haben durch die Teilung an Mitternacht beide Zeiten und
+  werden nicht markiert.
+
+### TEST
+PDF für einen Monat mit drei Fällen erzeugt und gelesen:
+
+```
+2 Mi / 36               FEHLT   15:00                     15:00
+3 Do / 36               07:00   FEHLT   07:00
+4 Fr / 36               07:00   16:00   07:00      0,50   16:00    8,50
+```
+
+Dazu die Seite gerendert: »FEHLT« passt in die Spaltenbreite, steht wie die
+Uhrzeiten mittig, die Wochenendfarben und der vollständige Tag sind
+unverändert. Fachlogik-Prüfskript 82 von 82. `php -l`.
+
+### NICHT ERREICHT
+Das PDF bekommt **keinen** Sammelhinweis über der Tabelle, wie ihn die
+Monatsübersicht hat (»Dieser Monat enthält Tage mit unvollständigen
+Stempeln«). Der Platz auf der Seite ist knapp bemessen; die Markierung in der
+Zeile trägt die Aussage.
+
+
 ## P-2026-09-07-10 tagesansicht-zeigt-das-tagesergebnis
 
 ### ANLASS
