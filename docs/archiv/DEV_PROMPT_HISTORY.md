@@ -18,6 +18,58 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-06 pausenfenster-gilt-in-beide-richtungen
+
+### ANLASS
+Beim Durchspielen der Pausenfälle aufgefallen und von Manuel zur Behebung
+freigegeben: Die Praxisregel »wer im Pausenfenster stempelt, hat die Pause
+nicht gemacht« galt nur beim **Abstempeln**. Wer um 12:45 anfing, bekam die
+Überlappung 12:45–13:00 abgezogen – für Zeit, an der er nachweislich
+gearbeitet hat.
+
+### EINGELESEN
+- `services/PausenService.php`, `berechneZwangspauseMinuten()` – der
+  Übersprung prüfte nur `$blockEndTs`.
+- `docs/fachregeln/zeit_rundung_pausen.md`, Abschnitt 4 – dort war die
+  Asymmetrie am 07.09.2026 als »offen« vermerkt worden.
+
+### DATEIEN
+- `services/PausenService.php`
+- `scripts/dev/faelle/02_pausen.php`
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Block von 09:05 bis 15:00 über ein Frühstücksfenster von 09:00 bis 09:15
+zieht nichts ab – wie ein Block von 07:00 bis 09:10 auch.
+
+### DONE
+- Der Übersprung prüft jetzt Start **und** Ende des Blocks.
+- Ein Block, der das Fenster vollständig überspannt, zahlt es weiterhin.
+
+### TEST
+Fenster 12:30–13:00, gemessener Abzug:
+
+| Block | Fall | Abzug |
+| --- | --- | --- |
+| 12:45–17:00 | beginnt im Fenster | 0 |
+| 12:41–17:00 | beginnt mitten im Fenster | 0 |
+| 07:00–12:41 | endet im Fenster | 0 |
+| 13:00–17:00 | beginnt am Fensterende | 0 |
+| 12:35–12:50 | liegt ganz im Fenster | 0 |
+| 07:00–17:00 | überspannt das Fenster | 45 |
+
+Drei Prüffälle ergänzt (Beginn im Fenster, Ende im Fenster, Fenster
+überspannt), Skript 62 von 62.
+
+### NICHT ERREICHT
+Die Fensterregel bleibt eine Alles-oder-nichts-Entscheidung je Fenster: Wer
+von 12:50 bis 17:00 arbeitet, verliert die zehn Minuten nicht, die er
+theoretisch noch hätte pausieren können. Das ist gewollt – eine anteilige
+Rechnung wäre in der Lohnabrechnung nicht erklärbar.
+
+
 ## P-2026-09-07-05 zwangspause-wird-immer-abgezogen
 
 ### ANLASS

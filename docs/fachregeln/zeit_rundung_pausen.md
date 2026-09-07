@@ -121,13 +121,16 @@ eine falsch abgezogene halbe Stunde ist schlimmer als eine offene Frage.
   Tages; der ersetzt dann alles, auch die Zwangspause.
 
 **2. Wer im Pausenfenster stempelt, bekommt dieses Fenster nicht abgezogen.**
-Endet ein Block **innerhalb** eines Pausenfensters (Beispiel: Fenster
-12:30–13:00, Feierabend um 12:41), gilt diese Pause als nicht gemacht und wird
-übersprungen. Andere Fenster desselben Blocks bleiben davon unberührt.
+Beginnt oder endet ein Block **innerhalb** eines Pausenfensters, gilt diese
+Pause als nicht gemacht und wird übersprungen – wer zu dieser Zeit an der Uhr
+steht, hat sie nicht genommen. Beispiele beim Fenster 12:30–13:00:
 
-*Offen und bewusst nicht angeglichen:* Umgekehrt gilt das **nicht**. Wer um
-12:45 **einstempelt**, bekommt die Überlappung 12:45–13:00 abgezogen, obwohl
-er sie gearbeitet hat.
+- Feierabend um 12:41 → Fenster fällt weg,
+- Arbeitsbeginn um 12:45 → Fenster fällt weg,
+- durchgehend von 07:00 bis 17:00 → Fenster wird abgezogen.
+
+Andere Fenster desselben Blocks bleiben davon unberührt: Wer von 07:00 bis
+12:41 arbeitet, verliert das Mittagsfenster, das Frühstücksfenster aber nicht.
 
 `tageswerte_mitarbeiter.pause_korr_minuten` ist die **Summe** aller
 Block-Pausen – oder bei Override der manuell gesetzte Wert.

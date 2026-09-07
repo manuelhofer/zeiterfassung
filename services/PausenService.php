@@ -221,12 +221,20 @@ class PausenService
                     $bis = $bis->modify('+1 day');
                 }
 
-                // Sonderfall (Praxis): Wenn der Mitarbeiter innerhalb eines Pausenfensters abstempelt,
-                // gehen wir davon aus, dass diese Pause NICHT gemacht wurde (kein automatischer Abzug).
-                // Beispiel: Pausenfenster 12:30–13:00, Mitarbeiter stempelt um 12:41 ab.
+                // Sonderfall (Praxis): Wer **innerhalb** eines Pausenfensters
+                // stempelt, hat diese Pause nicht gemacht - sie wird nicht
+                // abgezogen. Beispiel: Fenster 12:30-13:00, Feierabend um 12:41.
+                //
+                // Das gilt seit 07.09.2026 in beide Richtungen. Vorher zaehlte
+                // nur das Abstempeln; wer um 12:45 **anfing**, bekam die 15
+                // Minuten bis 13:00 abgezogen, obwohl er sie gearbeitet hat.
+                // Eine Pause, waehrend der jemand nachweislich an der Uhr steht,
+                // ist in beiden Faellen dieselbe: keine.
                 $vonTs = $von->getTimestamp();
                 $bisTs = $bis->getTimestamp();
-                if ($blockEndTs >= $vonTs && $blockEndTs <= $bisTs) {
+                $endeImFenster  = ($blockEndTs >= $vonTs && $blockEndTs <= $bisTs);
+                $startImFenster = ($blockStartTs >= $vonTs && $blockStartTs <= $bisTs);
+                if ($endeImFenster || $startImFenster) {
                     continue;
                 }
 

@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Das Pausenfenster gilt in beide Richtungen** (07.09.2026,
+P-2026-09-07-06). »Wer im Pausenfenster stempelt, hat die Pause nicht
+gemacht« galt nur beim Abstempeln; wer um 12:45 anfing, verlor die 15 Minuten
+bis 13:00.
+
 **Die Zwangspause wird immer abgezogen** (07.09.2026, P-2026-09-07-05). An der
 Sechs-Stunden-Grenze fiel bisher auch das betriebliche Pausenfenster weg,
 obwohl der Block es überlappt hatte. Zur Entscheidung steht jetzt nur noch der

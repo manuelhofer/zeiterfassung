@@ -83,6 +83,25 @@ return static function (Pruefgruppe $gruppe): void {
         $block('07:00', '13:01')
     );
 
+    // Wer im Pausenfenster stempelt, hat die Pause nicht gemacht - in beide
+    // Richtungen (seit 07.09.2026). Frueher zaehlte nur das Abstempeln.
+    $gruppe->pruefe(
+        '09:05-15:00 (Beginn IM Fruehstuecksfenster)',
+        ['pause_minuten' => 0, 'auto_pause_minuten' => 0, 'entscheidung_noetig' => false],
+        $block('09:05', '15:00')
+    );
+    $gruppe->pruefe(
+        '07:00-09:10 (Ende IM Fruehstuecksfenster)',
+        ['pause_minuten' => 0, 'auto_pause_minuten' => 0, 'entscheidung_noetig' => false],
+        $block('07:00', '09:10')
+    );
+    // Gegenprobe: wer das Fenster ganz ueberspannt, zahlt es auch.
+    $gruppe->pruefe(
+        '08:00-10:00 (Fenster vollstaendig ueberspannt)',
+        ['pause_minuten' => 15, 'auto_pause_minuten' => 15, 'entscheidung_noetig' => false],
+        $block('08:00', '10:00')
+    );
+
     // Gegenprobe ohne betriebliches Fenster: Dann gibt es nichts Festes, und im
     // Entscheidungsfenster wird tatsaechlich nichts abgezogen.
     $gruppe->pruefe(
