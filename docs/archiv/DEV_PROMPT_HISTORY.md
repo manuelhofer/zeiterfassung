@@ -18,6 +18,66 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-02 tagesansicht-sagt-was-fehlt
+
+### ANLASS
+Direkt aus P-2026-09-07-01: Ein verwaistes »Gehen« stand in der Tagesansicht
+als gewöhnliche Zeile in der Liste – ohne jeden Hinweis, dass ihm das »Kommen«
+fehlt und dass der Tag deshalb 0,00 h ergibt. Dasselbe bei einem »Kommen« ohne
+»Gehen«. Die Fachregel
+(`docs/fachregeln/zeit_rundung_pausen.md`, Abschnitt 3) verlangt für beide
+Fälle ausdrücklich einen Fehlerhinweis im Backend – und die Tagesansicht ist
+genau die Maske, in der er gebraucht wird, weil dort korrigiert wird.
+
+### EINGELESEN
+- `views/zeit/tagesansicht.php`, die Buchungstabelle.
+- Die Paarungslogik aus `services/ReportService.php` (erstes »Kommen« öffnet,
+  nächstes »Gehen« schließt, ein zweites »Kommen« lässt das erste offen) –
+  damit die Maske dieselbe Aussage trifft wie die Auswertung.
+- `views/layout/header.php`, `.wert-fehlt` – die Auszeichnung, die die
+  Monatsübersicht schon benutzt.
+
+### DATEIEN
+- `views/zeit/tagesansicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Tag mit nur einem »Gehen« zeigt über der Liste den Satz »Dieser Tag ist
+unvollständig gestempelt. Ein »Gehen« hat kein passendes »Kommen«. …« und
+kennzeichnet die betroffene Zeile mit »ohne »Kommen« – zählt nicht«.
+
+### DONE
+- Die Maske paart die Buchungen einmal vorab und merkt sich, welche ohne
+  Partner bleiben – dieselbe Regel wie im Report, damit hier nichts anderes
+  behauptet wird als dort.
+- Ein roter Kasten über der Liste nennt die Lücke, sagt, dass diese Stempel
+  **nicht** in die Arbeitszeit zählen, und was zu tun ist (fehlende Buchung
+  nachtragen oder überzählige löschen).
+- Die betroffene Zeile trägt den Hinweis in der Spalte »Typ«.
+- Die Satzteile werden gesammelt und dann verbunden; sonst fing der Satz ohne
+  verwaistes »Gehen« klein an.
+
+### TEST
+Drei Fälle am selben Tag durchgespielt und den gelieferten Satz abgelesen:
+
+| Buchungen | Satz |
+| --- | --- |
+| nur Kommen 07:00 | »Ein »Kommen« hat kein »Gehen«.« |
+| nur Gehen 15:00 | »Ein »Gehen« hat kein passendes »Kommen«.« |
+| Gehen 06:00 + Kommen 16:00 | »Ein »Gehen« hat kein passendes »Kommen«, ein »Kommen« hat kein »Gehen«.« |
+
+Ein vollständiger Tag (07:00–15:00) zeigt keinen Kasten und keine Markierung.
+Alle 73 Routen ohne unerwarteten Status, keine PHP-Meldung im Log,
+Fachlogik-Prüfskript 58 von 58. `php -l`.
+
+### NICHT ERREICHT
+Die Tagesansicht zeigt weiterhin **kein Tagesergebnis** – man korrigiert
+Zeiten, ohne zu sehen, was der Tag am Ende ergibt (Ist, Pause, Saldo). Das
+wäre die nächste sinnvolle Ergänzung an dieser Maske, ist aber ein eigenes
+Thema.
+
+
 ## P-2026-09-07-01 vergessenes-einstempeln-heisst-fehlt
 
 ### ANLASS

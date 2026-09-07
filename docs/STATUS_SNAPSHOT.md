@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Die Tagesansicht sagt jetzt, was fehlt** (07.09.2026, P-2026-09-07-02). Ein
+»Gehen« ohne »Kommen« stand dort als gewöhnliche Zeile, obwohl es nicht in die
+Arbeitszeit zählt. Jetzt nennt ein roter Kasten die Lücke und die betroffene
+Zeile trägt den Hinweis.
+
 **Vergessenes Einstempeln heißt jetzt FEHLT** (07.09.2026, P-2026-09-07-01).
 Wer morgens das Einstempeln vergisst und nachmittags ausstempelt, stand in der
 Monatsübersicht als »00:00 bis 15:00« – ohne Warnzeichen. Die

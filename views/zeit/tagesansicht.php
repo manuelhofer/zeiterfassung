@@ -236,6 +236,78 @@ foreach ($buchungen as $b) {
         </p>
     <?php endif; ?>
 
+    <?php
+        /**
+         * Welche Buchung hat keinen Partner?
+         *
+         * Die Fachregel (`docs/fachregeln/zeit_rundung_pausen.md`, Abschnitt 3)
+         * verlangt genau hier einen Fehlerhinweis: Ein »Gehen« ohne offenes
+         * »Kommen« ist verwaist, ein »Kommen« ohne »Gehen« bleibt offen –
+         * beides zählt **nicht** in die Arbeitszeit. Bis 07.09.2026 stand
+         * beides ohne jeden Hinweis als gewöhnliche Zeile in der Liste, und der
+         * Tag ergab stillschweigend 0,00 h.
+         *
+         * Die Paarung hier ist dieselbe wie im Report: nach Zeit sortiert, das
+         * erste »Kommen« öffnet, das nächste »Gehen« schließt.
+         */
+        $zeitOffeneIds   = [];
+        $zeitVerwaisteIds = [];
+        $offeneKommenId  = 0;
+
+        foreach ($buchungen as $bPaar) {
+            $idPaar  = (int)($bPaar['id'] ?? 0);
+            $typPaar = (string)($bPaar['typ'] ?? '');
+
+            if ($typPaar === 'kommen') {
+                // Ein zweites »Kommen« lässt das erste offen zurück.
+                if ($offeneKommenId > 0) {
+                    $zeitOffeneIds[] = $offeneKommenId;
+                }
+                $offeneKommenId = $idPaar;
+            } elseif ($typPaar === 'gehen') {
+                if ($offeneKommenId > 0) {
+                    $offeneKommenId = 0;
+                } else {
+                    $zeitVerwaisteIds[] = $idPaar;
+                }
+            }
+        }
+
+        if ($offeneKommenId > 0) {
+            $zeitOffeneIds[] = $offeneKommenId;
+        }
+
+        $zeitHatLuecke = ($zeitOffeneIds !== [] || $zeitVerwaisteIds !== []);
+    ?>
+
+    <?php if ($zeitHatLuecke): ?>
+        <?php
+            // Satzteile erst sammeln, dann verbinden - sonst faengt der Satz
+            // ohne verwaistes Gehen klein an.
+            $zeitLueckenTeile = [];
+            if ($zeitVerwaisteIds !== []) {
+                $zeitLueckenTeile[] = count($zeitVerwaisteIds) === 1
+                    ? 'ein »Gehen« hat kein passendes »Kommen«'
+                    : count($zeitVerwaisteIds) . ' »Gehen« haben kein passendes »Kommen«';
+            }
+            if ($zeitOffeneIds !== []) {
+                $zeitLueckenTeile[] = count($zeitOffeneIds) === 1
+                    ? 'ein »Kommen« hat kein »Gehen«'
+                    : count($zeitOffeneIds) . ' »Kommen« haben kein »Gehen«';
+            }
+
+            $zeitLueckenSatz = implode(', ', $zeitLueckenTeile);
+            $zeitLueckenSatz = mb_strtoupper(mb_substr($zeitLueckenSatz, 0, 1)) . mb_substr($zeitLueckenSatz, 1) . '.';
+        ?>
+        <p class="error">
+            <strong>Dieser Tag ist unvollständig gestempelt.</strong>
+            <?php echo htmlspecialchars($zeitLueckenSatz, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+            Diese Stempel zählen <strong>nicht</strong> in die Arbeitszeit – die
+            betroffenen Zeilen sind unten gekennzeichnet. Bitte die fehlende
+            Buchung nachtragen oder die überzählige löschen.
+        </p>
+    <?php endif; ?>
+
     <?php if ($buchungen === []): ?>
         <p>Für dieses Datum sind keine Buchungen vorhanden.</p>
     <?php else: ?>
@@ -284,6 +356,10 @@ foreach ($buchungen as $b) {
                         $editUrl .= '&show_micro=1';
                     }
                 ?>
+                <?php
+                    $zeitIstVerwaist = in_array($id, $zeitVerwaisteIds, true);
+                    $zeitIstOffen    = in_array($id, $zeitOffeneIds, true);
+                ?>
                 <tr>
                     <?php if ($hatRohUndGerundet): ?>
                         <td><?php echo htmlspecialchars(zeit_format_uhrzeit($tsGerundet), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
@@ -291,7 +367,14 @@ foreach ($buchungen as $b) {
                     <?php else: ?>
                         <td><?php echo htmlspecialchars(zeit_format_uhrzeit((string)($b['zeitstempel'] ?? '')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     <?php endif; ?>
-                    <td><?php echo htmlspecialchars($typAnzeige, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                    <td>
+                        <?php echo htmlspecialchars($typAnzeige, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                        <?php if ($zeitIstVerwaist): ?>
+                            <br><span class="wert-fehlt">ohne »Kommen« – zählt nicht</span>
+                        <?php elseif ($zeitIstOffen): ?>
+                            <br><span class="wert-fehlt">ohne »Gehen« – zählt nicht</span>
+                        <?php endif; ?>
+                    </td>
                     <td><?php echo htmlspecialchars($quelle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     <td><?php echo htmlspecialchars($kommentar, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
 
