@@ -94,12 +94,70 @@ ist_stunden (Block)  = (Ge.Korr − Ko.Korr) − pause_total_minuten
 Ist die Zwangspause kleiner, wird die Differenz als **pauschale Zusatzpause**
 abgezogen (ohne konkrete Uhrzeit).
 
+### Zwei Regeln aus der Praxis, die der reine Algorithmus nicht hergibt
+
+Beide stehen seit jeher im Code und wurden am 07.09.2026 hier nachgetragen –
+wer sie nicht kennt, hält die Zahlen für falsch.
+
+**1. Entscheidung an der Sechs-Stunden-Grenze (T-081).** Liegt die Blockdauer
+zwischen der ersten Schwelle und der Schwelle plus Toleranz (Default: **6:00 h
+bis 6:30 h**), zieht das System **keine** Pause ab, sondern fragt. Ob bei
+knapp sechs Stunden tatsächlich Pause gemacht wurde, kann es nicht wissen, und
+eine falsch abgezogene halbe Stunde ist schlimmer als eine offene Frage.
+
+- Bis zur Entscheidung ist der Abzug **0,00 h**; die Tagesansicht sagt das mit
+  Grund und Betrag, das Dashboard sammelt die offenen Fälle unter
+  »Pausen-Entscheidung nötig«.
+- Die Entscheidung liegt in `pausenentscheidung`
+  (`mitarbeiter_id`, `datum`, `entscheidung`).
+- Toleranz und Schwelle sind konfigurierbar
+  (`pause_entscheidung_toleranz_minuten`, `pause_gesetz_schwelle1_stunden`).
+- **Folge, die man kennen muss:** In diesem Fenster wird auch eine
+  Zwangspause nicht abgezogen, obwohl der Block das Fenster nachweislich
+  überlappt hat. Die bezahlte Zeit steigt dadurch an der Grenze sprunghaft und
+  fällt dahinter wieder ab – bis entschieden ist.
+
+**2. Wer im Pausenfenster stempelt, bekommt dieses Fenster nicht abgezogen.**
+Endet ein Block **innerhalb** eines Pausenfensters (Beispiel: Fenster
+12:30–13:00, Feierabend um 12:41), gilt diese Pause als nicht gemacht und wird
+übersprungen. Andere Fenster desselben Blocks bleiben davon unberührt.
+
+*Offen und bewusst nicht angeglichen:* Umgekehrt gilt das **nicht**. Wer um
+12:45 **einstempelt**, bekommt die Überlappung 12:45–13:00 abgezogen, obwohl
+er sie gearbeitet hat.
+
 `tageswerte_mitarbeiter.pause_korr_minuten` ist die **Summe** aller
 Block-Pausen – oder bei Override der manuell gesetzte Wert.
 
 Pflegbar im Backend (`konfiguration_admin` oder eigene Admin-Seite):
 Pausenfenster (`von_uhrzeit`, `bis_uhrzeit`, optional `abteilung_id`, `aktiv`)
 und die gesetzlichen Schwellen (Default 6 h/30 min, 9 h/45 min).
+
+## 4a. Nachtschicht (über Mitternacht)
+
+Bis 07.09.2026 stand dazu nichts hier, obwohl es eine Spalte, einen Haken in
+der Tagesansicht und eine eigene Erkennung gibt.
+
+- **Buchungen bleiben, wie sie gestempelt wurden.** Kommen 22:00 am Montag,
+  Gehen 06:00 am Dienstag – zwei Zeitstempel an zwei Kalendertagen.
+- **Die Auswertung trennt an Mitternacht.** Aus der Schicht werden zwei
+  Blöcke: 22:00–00:00 am Montag und 00:00–06:00 am Dienstag. Nur so lässt sich
+  jede Stunde einem Kalendertag zuordnen; Monats- und Jahressummen stimmen
+  dadurch.
+- **`zeitbuchung.nachtshift`** wird am Terminal und in der Korrekturmaske am
+  »Kommen« gesetzt. Das Kennzeichen steuert die Anzeige (»kommen (Nacht)«) und
+  Dashboard-Prüfungen, **nicht** die Rechnung.
+- **Erkennung ohne Kennzeichen:** Ein »Gehen« vor dem ersten »Kommen« des
+  Tages gilt als Schichtende des Vortags – **aber nur, wenn der Vortag ein
+  »Kommen« ohne »Gehen« hat** und der Abstand unter zwölf Stunden liegt. Ohne
+  diese Bedingung wäre jedes vergessene Einstempeln als Nachtschicht
+  durchgegangen (P-2026-09-07-01).
+
+**Folge, die man kennen muss:** Die Pausen werden **je Block** gerechnet
+(Abschnitt 4). Eine Nachtschicht von acht Stunden zerfällt in 2 h + 6 h –
+beide Teile bleiben unter der ersten Schwelle, es wird also **keine
+gesetzliche Pause** abgezogen. Dieselben acht Stunden am Tag kosten 45
+Minuten. Zwangspausen greifen weiterhin, sofern ein Fenster überlappt wird.
 
 ## 5. Tageswerte und Korrekturfelder
 

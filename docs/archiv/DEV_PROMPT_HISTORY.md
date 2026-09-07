@@ -18,6 +18,78 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-04 fachregel-kennt-pausenentscheidung-und-nachtschicht
+
+### ANLASS
+Beim Durchgehen der Stundenberechnung: Drei Verhaltensweisen, die die Zahlen
+sichtbar verändern, standen **nirgends** in den Fachregeln – nur im Code und im
+Verlaufsarchiv. Wer die Regeln liest und dann die Zahlen prüft, hält sie für
+falsch:
+
+1. Die Pausenentscheidung an der Sechs-Stunden-Grenze (T-081) – eine eigene
+   Tabelle, ein Dashboard-Block, ein Hinweis in der Tagesansicht, und in
+   `zeit_rundung_pausen.md` kein Wort.
+2. Die Regel »wer im Pausenfenster ausstempelt, bekommt dieses Fenster nicht
+   abgezogen«.
+3. Die Nachtschicht insgesamt: Spalte `zeitbuchung.nachtshift`, Haken in der
+   Korrekturmaske, Teilung an Mitternacht, Erkennung ohne Kennzeichen.
+
+Genau so ist P-2026-09-06-16 entstanden: Der Code tat etwas, die Fachregel sagte
+etwas anderes, und geändert wurde das Falsche. Eine Regel, die das Verhalten
+nicht beschreibt, ist schlimmer als keine.
+
+### EINGELESEN
+- `services/PausenService.php` – `istPausenEntscheidungNoetigNaheSchwelle()`
+  und der Übersprung im `berechneZwangspauseMinuten()`.
+- `services/ReportService.php` – Blockbildung und Mitternachtsteilung.
+- `views/report/monatsuebersicht.php` – die Nachtschicht-Heuristik.
+- Gemessene Werte aus dem Durchspielen (siehe TEST), damit in der Regel keine
+  behauptete, sondern eine geprüfte Zahl steht.
+
+### DATEIEN
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Wer `zeit_rundung_pausen.md` liest, findet dort die Pausenentscheidung, die
+Fensterregel beim Ausstempeln und die Nachtschicht samt ihrer Folge für die
+Pause – und kann damit jede Zahl der Auswertung nachvollziehen.
+
+### DONE
+- Abschnitt 4 bekommt »Zwei Regeln aus der Praxis, die der reine Algorithmus
+  nicht hergibt«: die Entscheidung an der Grenze (mit Tabelle, Konfigurations-
+  schlüsseln und der Folge für die Zwangspause) und die Fensterregel beim
+  Ausstempeln – samt dem ausdrücklichen Vermerk, dass es umgekehrt **nicht**
+  gilt.
+- Neuer Abschnitt 4a »Nachtschicht (über Mitternacht)«: Was gespeichert wird,
+  wie geteilt wird, wozu das Kennzeichen dient, wie die Erkennung ohne
+  Kennzeichen funktioniert – und die Folge, dass eine geteilte Schicht keine
+  gesetzliche Pause bekommt.
+
+### TEST
+Kein Code geändert. Die Zahlen in den neuen Abschnitten sind gemessen, nicht
+hergeleitet – mit einem Wegwerf-Skript gegen die Prüfumgebung:
+
+| Block | anwesend | Abzug | bezahlt |
+| --- | --- | --- | --- |
+| 07:00–12:59 | 5,98 h | 15 min | 5,73 h |
+| 07:00–13:00 | 6,00 h | 0 min (Entscheidung) | 6,00 h |
+| 07:00–13:30 | 6,50 h | 0 min (Entscheidung) | 6,50 h |
+| 07:00–13:31 | 6,52 h | 45 min | 5,77 h |
+| 22:00–06:00 (Nacht) | 8,00 h | 0 min | 8,00 h |
+| 07:00–15:00 (Tag) | 8,00 h | 45 min | 7,25 h |
+
+Links aller Markdown-Dateien gegengeprüft: außer den beiden bekannten im
+Archiv keine toten Verweise.
+
+### NICHT ERREICHT
+Die beiden **Zahlen**-Fragen, die dabei sichtbar wurden, sind hier nur
+beschrieben und **nicht** geändert – sie ändern Salden und gehören Manuel
+vorgelegt (D-08 und D-09 im Snapshot): der Sprung an der Sechs-Stunden-Grenze
+und die fehlende Pause bei geteilten Nachtschichten.
+
+
 ## P-2026-09-07-03 pausenentscheidung-erklaert-sich
 
 ### ANLASS
