@@ -656,6 +656,58 @@ class ReportService
                     }
                 }
 
+                // Nachtschicht, die versehentlich **ganz** auf einem Datum steht:
+                // Kommen 22:00 und Gehen 06:00 am selben Tag - typisch fuer eine
+                // von Hand nachgetragene Schicht.
+                //
+                // Dafuer gab es weiter oben schon einen Zweig, den nie jemand
+                // erreicht hat: Die Buchungen kommen nach `zeitstempel` sortiert,
+                // das fruehe Gehen liegt also **vor** dem Kommen und wurde
+                // laengst als verwaist abgelegt. Der Tag ergab dadurch 0,00 h.
+                // Deshalb wird hier am Ende des Tages noch einmal nachgesehen.
+                if (!$overnightClosed) {
+                    $verwaistIdx = null;
+                    $verwaistDt  = null;
+                    $verwaistManuell = 0;
+
+                    foreach ($bloecke as $idxV => $bV) {
+                        if (($bV[0] ?? null) !== null || !(($bV[1] ?? null) instanceof \DateTimeImmutable)) {
+                            continue;
+                        }
+                        // Nur ein Gehen **vor** dem offenen Kommen kommt in Frage.
+                        if ($bV[1]->getTimestamp() >= $blockStart->getTimestamp()) {
+                            continue;
+                        }
+                        if ($verwaistDt === null || $bV[1]->getTimestamp() < $verwaistDt->getTimestamp()) {
+                            $verwaistIdx = $idxV;
+                            $verwaistDt  = $bV[1];
+                            $verwaistManuell = (int)($bV[3] ?? 0);
+                        }
+                    }
+
+                    if ($verwaistDt instanceof \DateTimeImmutable) {
+                        $gehenNaechsterTag = $verwaistDt->modify('+1 day');
+                        $diff = $gehenNaechsterTag->getTimestamp() - $blockStart->getTimestamp();
+
+                        if ($diff > 0 && $diff <= $overnightMaxSeconds) {
+                            unset($bloecke[$verwaistIdx]);
+                            $bloecke = array_values($bloecke);
+
+                            $midnight = $blockStart->setTime(0, 0, 0)->modify('+1 day');
+                            $manuellGrenze = ($blockStartManuell === 1 || $verwaistManuell === 1) ? 1 : 0;
+
+                            if ($midnight < $gehenNaechsterTag) {
+                                $bloecke[] = [$blockStart, $midnight, $blockStartManuell, $manuellGrenze, $blockStartNachtshift, $blockStart, $gehenNaechsterTag];
+                                $extraBlocks[$nextYmd][] = [$midnight, $gehenNaechsterTag, $manuellGrenze, $verwaistManuell, $blockStartNachtshift, $blockStart, $gehenNaechsterTag];
+                            } else {
+                                $bloecke[] = [$blockStart, $gehenNaechsterTag, $blockStartManuell, $verwaistManuell, $blockStartNachtshift];
+                            }
+
+                            $overnightClosed = true;
+                        }
+                    }
+                }
+
                 if (!$overnightClosed) {
                     $bloecke[] = [$blockStart, null, $blockStartManuell, 0, $blockStartNachtshift];
                 }

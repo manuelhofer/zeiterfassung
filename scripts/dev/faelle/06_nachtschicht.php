@@ -174,4 +174,50 @@ return static function (Pruefgruppe $gruppe): void {
         3.0,
         $auf2($nacht3['ist'])
     );
+
+    // -----------------------------------------------------------------
+    // Nachtschicht, die versehentlich ganz auf einem Datum steht
+    // -----------------------------------------------------------------
+    // Kommen 22:00 und Gehen 06:00 am **selben** Tag - so entsteht es, wenn
+    // jemand eine Schicht von Hand nachtraegt. Bis 07.09.2026 ergab der Tag
+    // 0,00 h: Die Buchungen kommen nach Zeit sortiert, das fruehe Gehen lag
+    // also vor dem Kommen und galt als verwaist.
+    $falschesDatum = $messe([
+        ['kommen', sprintf('%04d-%02d-08 22:00:00', $jahr, $monat)],
+        ['gehen',  sprintf('%04d-%02d-08 06:00:00', $jahr, $monat)],
+    ]);
+
+    $gruppe->pruefe(
+        'Nachtschicht mit falschem Datum ergibt dieselbe Arbeitszeit',
+        $auf2($nacht8['ist']),
+        $auf2($falschesDatum['ist'])
+    );
+    $gruppe->pruefe(
+        'Nachtschicht mit falschem Datum ergibt dieselbe Pause',
+        $auf2($nacht8['pause']),
+        $auf2($falschesDatum['pause'])
+    );
+
+    // Gegenprobe 1: Ein vergessenes Einstempeln darf **nicht** repariert
+    // werden - ein Gehen allein ist keine Nachtschicht.
+    $nurGehen = $messe([
+        ['gehen', sprintf('%04d-%02d-08 15:00:00', $jahr, $monat)],
+    ]);
+    $gruppe->pruefe(
+        'Nur ein Gehen bleibt unvollstaendig (keine erfundene Schicht)',
+        0.0,
+        $auf2($nurGehen['ist'])
+    );
+
+    // Gegenprobe 2: Liegen die beiden zu weit auseinander (hier 14 Stunden),
+    // ist es keine Schicht, sondern zwei Fehler.
+    $zuWeitAuseinander = $messe([
+        ['gehen',  sprintf('%04d-%02d-08 06:00:00', $jahr, $monat)],
+        ['kommen', sprintf('%04d-%02d-08 16:00:00', $jahr, $monat)],
+    ]);
+    $gruppe->pruefe(
+        '14 Stunden Abstand werden nicht zur Schicht zusammengezogen',
+        0.0,
+        $auf2($zuWeitAuseinander['ist'])
+    );
 };

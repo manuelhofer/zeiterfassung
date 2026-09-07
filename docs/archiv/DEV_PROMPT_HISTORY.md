@@ -18,6 +18,61 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-08 nachtschicht-mit-falschem-datum-wird-erkannt
+
+### ANLASS
+Eine von Hand nachgetragene Nachtschicht steht leicht **ganz** auf einem
+Datum: Kommen 22:00 und Gehen 06:00, beides am selben Tag. Dafür gab es im
+Code seit jeher einen Reparaturzweig – erreicht hat ihn nie jemand. Die
+Buchungen kommen nach `zeitstempel` sortiert; das frühe »Gehen« liegt also
+**vor** dem »Kommen« und wurde längst als verwaist abgelegt, bevor der Zweig
+überhaupt zur Sprache kam. Der Tag ergab dadurch **0,00 h**.
+
+### EINGELESEN
+- `modelle/ZeitbuchungModel.php` – `ORDER BY zb.zeitstempel ASC`, die Ursache.
+- `services/ReportService.php`, die Paarungsschleife und der tote Zweig
+  »Gehen liegt am selben Datum vor dem Kommen«.
+- Die zweite Nachtschicht-Erkennung darunter (Gehen am Folgetag) als Vorlage
+  für die Teilung an Mitternacht.
+
+### DATEIEN
+- `services/ReportService.php`
+- `scripts/dev/faelle/06_nachtschicht.php`
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Kommen 22:00 und Gehen 06:00 am selben Datum ergeben dieselbe Arbeitszeit wie
+dieselbe Schicht mit korrekten Daten – und ein einzelnes »Gehen« weiterhin
+nichts.
+
+### DONE
+- Am Ende des Tages wird noch einmal nachgesehen: Bleibt ein »Kommen« offen
+  und liegt ein verwaistes »Gehen« **davor**, wird dieses auf den Folgetag
+  geschoben und die Schicht wie üblich an Mitternacht getrennt.
+- Die Zwölf-Stunden-Grenze gilt wie bei der anderen Erkennung.
+- Der alte, unerreichbare Zweig bleibt stehen – er greift für den Fall, dass
+  die Sortierung einmal anders kommt, und kostet nichts.
+
+### TEST
+| Buchungen (alle am 10.05.) | vorher | nachher |
+| --- | --- | --- |
+| Kommen 22:00 + Gehen 06:00 | **0,00 h** | 7,50 h, an Mitternacht geteilt |
+| nur Gehen 15:00 | 0,00 h | 0,00 h (unverändert) |
+| Gehen 06:00 + Kommen 16:00 (14 h) | 0,00 h | 0,00 h (unverändert) |
+| Kommen 07:00 + Gehen 15:00 | 7,50 h | 7,50 h (unverändert) |
+
+Vier Prüffälle ergänzt, davon zwei Gegenproben (vergessenes Einstempeln, zu
+großer Abstand) – sie belegen, dass hier keine Schicht erfunden wird.
+Skript 75 von 75.
+
+### NICHT ERREICHT
+Die Schicht wird still repariert; in der Tagesansicht steht kein Hinweis
+»das sah nach einer Nachtschicht mit falschem Datum aus«. Wer die Buchungen
+sieht, wundert sich vielleicht über die zwei Blöcke am Folgetag.
+
+
 ## P-2026-09-07-07 nachtschicht-bekommt-ihre-pause
 
 ### ANLASS

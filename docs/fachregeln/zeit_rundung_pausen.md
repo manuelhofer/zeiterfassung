@@ -158,6 +158,11 @@ der Tagesansicht und eine eigene Erkennung gibt.
   »Kommen« ohne »Gehen« hat** und der Abstand unter zwölf Stunden liegt. Ohne
   diese Bedingung wäre jedes vergessene Einstempeln als Nachtschicht
   durchgegangen (P-2026-09-07-01).
+- **Schicht ganz auf einem Datum:** Steht eine nachgetragene Schicht
+  versehentlich komplett auf einem Tag (Kommen 22:00 **und** Gehen 06:00 am
+  selben Datum), wird sie ebenfalls erkannt – wieder nur innerhalb der Zwölf-
+  Stunden-Grenze. Ein einzelnes »Gehen« ohne passendes »Kommen« bleibt
+  unvollständig; daraus wird keine Schicht erfunden.
 
 - **Die Pause wird über die ganze Schicht gerechnet, nicht je Hälfte.** Die
   Trennung an Mitternacht ist eine Zuordnung zu Kalendertagen, keine

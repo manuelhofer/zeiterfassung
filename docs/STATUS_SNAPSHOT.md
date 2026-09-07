@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Nachtschicht mit falschem Datum wird erkannt** (07.09.2026,
+P-2026-09-07-08). Kommen 22:00 und Gehen 06:00 am selben Datum ergaben 0,00 h;
+der vorgesehene Reparaturzweig war unerreichbar, weil die Buchungen nach Zeit
+sortiert kommen.
+
 **Die Nachtschicht bekommt ihre Pause** (07.09.2026, P-2026-09-07-07). Die
 Teilung an Mitternacht machte aus acht Stunden zwei Blöcke unter der Schwelle –
 eine Nachtschicht kostete dadurch keine Pause, dieselbe Arbeitszeit am Tag 45
