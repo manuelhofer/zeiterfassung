@@ -1,5 +1,12 @@
 ## Nächster Schritt (konkret)
 
+**Vergessenes Einstempeln heißt jetzt FEHLT** (07.09.2026, P-2026-09-07-01).
+Wer morgens das Einstempeln vergisst und nachmittags ausstempelt, stand in der
+Monatsübersicht als »00:00 bis 15:00« – ohne Warnzeichen. Die
+Nachtschicht-Heuristik deutete jedes »Gehen vor dem ersten Kommen« als
+Schichtende des Vortags; jetzt muss der Vortag dafür auch ein offenes Kommen
+haben.
+
 **Fehlerseiten haben einen Ausgang** (06.09.2026, P-2026-09-06-19). Alle 47
 Stellen, die mit einem nackten `<p>…</p>` antworteten, liefern jetzt eine
 vollständige Seite: Kopf, Navigation, Überschrift, ein Satz, der die Lage

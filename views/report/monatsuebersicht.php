@@ -587,8 +587,50 @@ if (isset($microBuchungMaxSeconds)) {
 // Nacht-Schicht-Heuristik: Wenn am Folgetag ein frühes "Gehen" vor dem ersten "Kommen"
 // existiert, behandeln wir dieses Gehen als Schichtende des Vortags.
 // Dadurch wird der Vortag (innerhalb eines Zeitfensters) nicht als FEHLT markiert.
+//
+// **Voraussetzung: Der Vortag muss ein offenes Kommen haben.** Ohne diese
+// Bedingung griff die Heuristik bei *jedem* Gehen ohne vorheriges Kommen –
+// also auch bei dem Fall, der in der Praxis am häufigsten ist: Jemand hat
+// morgens das Einstempeln vergessen und stempelt nachmittags aus. Dieser Tag
+// erschien dann in der Monatsübersicht als »00:00 bis 15:00«, ohne Warnzeichen
+// und ohne den Monatshinweis auf unvollständige Stempel. Eine Uhrzeit, die
+// niemand gestempelt hat, gehört nicht auf einen Stundennachweis.
 $reportOvernightMaxSeconds = 12 * 3600; // 12h Fenster (später ggf. DB-config)
 $reportOvernightClosingGoByDatum = [];
+
+/** @var array<string,bool> $reportOffenesKommenByDatum Tage mit einem Kommen ohne Gehen. */
+$reportOffenesKommenByDatum = [];
+
+if (is_array($tageswerte) && $tageswerte !== []) {
+    foreach ($tageswerte as $twOffen) {
+        if (!is_array($twOffen)) {
+            continue;
+        }
+
+        $dOffen = report_normalize_datum_iso((string)($twOffen['datum'] ?? ''));
+        if ($dOffen === '') {
+            continue;
+        }
+
+        $bloeckeOffen = (isset($twOffen['arbeitsbloecke']) && is_array($twOffen['arbeitsbloecke']))
+            ? $twOffen['arbeitsbloecke']
+            : [];
+
+        foreach ($bloeckeOffen as $bOffen) {
+            if (!is_array($bOffen)) {
+                continue;
+            }
+
+            $kOffen = trim((string)($bOffen['kommen_korr'] ?? $bOffen['kommen_roh'] ?? ''));
+            $gOffen = trim((string)($bOffen['gehen_korr'] ?? $bOffen['gehen_roh'] ?? ''));
+
+            if ($kOffen !== '' && $gOffen === '') {
+                $reportOffenesKommenByDatum[$dOffen] = true;
+                break;
+            }
+        }
+    }
+}
 
 if (is_array($tageswerte) && $tageswerte !== []) {
     foreach ($tageswerte as $twIdx) {
@@ -645,8 +687,21 @@ if (is_array($tageswerte) && $tageswerte !== []) {
             }
         }
 
-        // Kandidat: ein Gehen vor dem ersten Kommen des Tages (oder ohne Kommen).
-        if ($earliestGo !== null && ($earliestCome === null || $earliestGo->getTimestamp() < $earliestCome->getTimestamp())) {
+        // Kandidat: ein Gehen vor dem ersten Kommen des Tages (oder ohne Kommen) –
+        // und am Vortag ein Kommen, das kein Gehen bekommen hat. Erst beides
+        // zusammen ist eine Nachtschicht; das Gehen allein ist ein vergessenes
+        // Einstempeln.
+        $vortagIso = '';
+        $dtVortag = \DateTimeImmutable::createFromFormat('Y-m-d', $dIsoTmp, new \DateTimeZone('Europe/Berlin'));
+        if ($dtVortag !== false) {
+            $vortagIso = $dtVortag->modify('-1 day')->format('Y-m-d');
+        }
+
+        if ($earliestGo !== null
+            && ($earliestCome === null || $earliestGo->getTimestamp() < $earliestCome->getTimestamp())
+            && $vortagIso !== ''
+            && isset($reportOffenesKommenByDatum[$vortagIso])
+        ) {
             $reportOvernightClosingGoByDatum[$dIsoTmp] = $earliestGo;
         }
     }

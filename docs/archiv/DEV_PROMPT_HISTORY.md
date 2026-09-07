@@ -18,6 +18,69 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-01 vergessenes-einstempeln-heisst-fehlt
+
+### ANLASS
+Beim Durchspielen der Stundenberechnung: Wer morgens das Einstempeln vergisst
+und nachmittags ausstempelt, erschien in der Monatsübersicht als
+**»00:00 bis 15:00«** – ohne Warnzeichen an der Zeile und ohne den
+Monatshinweis auf unvollständige Stempel. Eine Uhrzeit, die niemand gestempelt
+hat, stand als Kommen auf dem Stundennachweis, und der Fall, der am ehesten
+auffallen müsste, fiel als einziger nicht auf.
+
+Ursache ist die Nachtschicht-Heuristik in der Maske: Sie deutet **jedes**
+»Gehen vor dem ersten Kommen« als Schichtende des Vortags und setzt dafür
+`00:00` als Kommen ein. Geprüft wurde dabei weder, ob der Vortag überhaupt ein
+offenes Kommen hat, noch ob die Uhrzeit zu einer Nachtschicht passt – 15:00 am
+Nachmittag genügte.
+
+### EINGELESEN
+- `views/report/monatsuebersicht.php`, `$reportOvernightClosingGoByDatum` und
+  die Stellen, die daraufhin `$kommenMain = '00:00'` setzen.
+- `docs/fachregeln/zeit_rundung_pausen.md`, Abschnitt 3: »ein `gehen` ohne
+  offenes `kommen` gilt als **verwaist**: im Backend als Fehler anzeigen«.
+- Die vorhandene Markierung (`FEHLT`, `⚠`, Monatshinweis) – sie war da und
+  wurde von der Heuristik nur übersprungen.
+
+### DATEIEN
+- `views/report/monatsuebersicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Tag mit nur einem »Gehen« um 15:00 und ohne offenes Kommen am Vortag zeigt
+in der Spalte »An« **FEHLT**, trägt das ⚠ an der Datumszelle und löst den
+Monatshinweis aus – eine echte Nachtschicht (Kommen 22:00, Gehen 06:00 am
+Folgetag) weiterhin nicht.
+
+### DONE
+- Die Heuristik verlangt jetzt zusätzlich, dass der **Vortag ein Kommen ohne
+  Gehen** hat. Dafür wird einmal vorab `$reportOffenesKommenByDatum` aufgebaut.
+- Sonst bleibt alles wie es war; die Anzeige `00:00` gibt es weiterhin, aber
+  nur noch dort, wo tatsächlich eine Schicht über Mitternacht läuft.
+
+### TEST
+Zwei Fälle am selben Mitarbeiter, jeweils in der Monatsübersicht abgelesen:
+
+| Fall | vorher | nachher |
+| --- | --- | --- |
+| nur Gehen 15:00, Vortag leer | `00:00 \| 15:00`, kein ⚠, kein Monatshinweis | `FEHLT \| 15:00`, ⚠, Monatshinweis **JA** |
+| Kommen 22:00 / Gehen 06:00 Folgetag | `22:00\|00:00` + `00:00\|06:00`, kein Hinweis | unverändert, kein Hinweis |
+
+Fachlogik-Prüfskript 58 von 58. `php -l`.
+
+### NICHT ERREICHT
+Zwei Dinge sind dabei aufgefallen und bleiben liegen, beide als eigenes Thema:
+
+1. **Das Monats-PDF kennt keine `FEHLT`-Markierung.** Die Gegensuche nach
+   »FEHLT« in `services/PDFService.php` ist leer. Derselbe Tag steht dort mit
+   leerer An-Spalte – richtig, aber unkommentiert. Auf dem Blatt, das den
+   Betrieb verlässt, fehlt der Hinweis, den die Maske gibt.
+2. **Die Tagesansicht warnt gar nicht.** Ein verwaistes Gehen steht dort als
+   gewöhnliche Zeile in der Liste. Die Fachregel verlangt auch dort einen
+   Fehlerhinweis.
+
+
 ## P-2026-09-06-21 kurzarbeit-zaehlt-wie-normale-arbeit
 
 ### ANLASS
