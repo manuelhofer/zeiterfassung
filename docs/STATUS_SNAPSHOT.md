@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Die Zwangspause wird immer abgezogen** (07.09.2026, P-2026-09-07-05). An der
+Sechs-Stunden-Grenze fiel bisher auch das betriebliche Pausenfenster weg,
+obwohl der Block es überlappt hatte. Zur Entscheidung steht jetzt nur noch der
+Teil darüber hinaus; der Pausen-Override überschreibt weiterhin alles.
+
 **Die Fachregel kennt jetzt Pausenentscheidung und Nachtschicht** (07.09.2026,
 P-2026-09-07-04). Beides veränderte die Zahlen sichtbar und stand nirgends in
 den Regeln – genau die Konstellation, aus der P-2026-09-06-16 entstanden ist.
@@ -152,12 +157,6 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
-- **D-08 Sprung an der Sechs-Stunden-Grenze** – solange die Pausenentscheidung
-  offen ist, wird auch die **Zwangspause** nicht abgezogen. Gemessen:
-  5,98 h anwesend → 5,73 h bezahlt; 6,00 h → 6,00 h; 6,50 h → 6,50 h;
-  6,52 h → 5,77 h. Eine Minute mehr Arbeit ändert die bezahlte Zeit um bis zu
-  44 Minuten. Vorschlag: Die Entscheidung nur auf den Teil anwenden, der über
-  die Zwangspause hinausgeht – das betriebliche Fenster ist ja nicht strittig.
 - **D-09 Nachtschicht ohne Pause** – die Teilung an Mitternacht macht aus acht
   Stunden zwei Blöcke unter der Schwelle. 22:00–06:00 ergibt 8,00 h bezahlt
   ohne Abzug, 07:00–15:00 dagegen 7,25 h. Vorschlag: die gesetzliche Pause je

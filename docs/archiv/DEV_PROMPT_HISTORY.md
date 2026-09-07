@@ -18,6 +18,67 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-05 zwangspause-wird-immer-abgezogen
+
+### ANLASS
+Entscheidung zu D-08. Manuel: **»Zwangspausen werden abgezogen, außer sie
+werden mit einem Override überschrieben.«**
+
+Bisher fiel im Entscheidungsfenster an der Sechs-Stunden-Grenze **auch** die
+Zwangspause weg, obwohl der Block das betriebliche Fenster nachweislich
+überlappt hat. Die bezahlte Zeit sprang dadurch an der Grenze nach oben und
+hinter dem Fenster wieder ab.
+
+### EINGELESEN
+- `services/PausenService.php`,
+  `berechnePausenMinutenUndEntscheidungFuerBlock()`.
+- Der Kommentar zur Praxisregel darunter – er sagte schon, dass betriebliche
+  Fenster automatisch abgezogen werden sollen; die Umsetzung hielt sich nur
+  unterhalb von sechs Stunden daran.
+- `scripts/dev/faelle/02_pausen.php` – welche Fälle sich dadurch ändern.
+
+### DATEIEN
+- `services/PausenService.php`
+- `scripts/dev/faelle/02_pausen.php`
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Block von 07:00 bis 13:00 über ein Frühstücksfenster von 09:00 bis 09:15
+zieht 15 Minuten ab statt null – und braucht dafür keine Entscheidung mehr.
+
+### DONE
+- Im Entscheidungsfall wird jetzt die Zwangspause abgezogen statt gar nichts.
+- Eine Entscheidung ist nur noch nötig, wenn überhaupt etwas offen ist
+  (`auto > zwang`). Deckt die Zwangspause die gesetzliche Pause bereits ab,
+  gibt es nichts zu fragen.
+- Der Pausen-Override des Tages überschreibt weiterhin alles.
+
+### TEST
+Bezahlte Zeit über die Grenze hinweg, Fenster 09:00–09:15 und 12:30–13:00:
+
+| anwesend | vorher bezahlt | nachher bezahlt |
+| --- | --- | --- |
+| 5,98 h | 5,73 h | 5,73 h |
+| 6,00 h | **6,00 h** | 5,75 h |
+| 6,50 h | **6,50 h** | 5,75 h |
+| 6,52 h | 5,77 h | 5,77 h |
+
+Der Sprung nach oben ist weg; niemand bekommt mehr bezahlte Zeit dafür, dass
+er eine betriebliche Pause überlappt hat.
+
+Prüffälle angepasst und einer ergänzt (»ohne Fenster bleibt es bei null«),
+Skript 59 von 59.
+
+### NICHT ERREICHT
+Ein kleiner Absatz bleibt an der oberen Kante des Entscheidungsfensters: Wer
+6,50 h anwesend ist, bekommt 5,75 h bezahlt, wer 6,75 h anwesend ist, 6,00 h –
+dazwischen liegt der Punkt, an dem die gesetzliche Pause endgültig greift. Das
+ist die Natur einer Schwelle, keine Rechenlücke, und der offene Fall steht
+solange auf dem Dashboard.
+
+
 ## P-2026-09-07-04 fachregel-kennt-pausenentscheidung-und-nachtschicht
 
 ### ANLASS

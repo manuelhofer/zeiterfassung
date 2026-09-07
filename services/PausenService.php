@@ -81,10 +81,24 @@ class PausenService
             ];
         }
 
-        $entscheidungNoetig = $this->istPausenEntscheidungNoetigNaheSchwelle($start, $ende, $auto);
+        // Die Zwangspause wird IMMER abgezogen (Ansage vom 07.09.2026).
+        //
+        // Sie ist nicht strittig: Das betriebliche Fenster liegt fest, und der
+        // Block hat es nachweislich ueberlappt. Zur Entscheidung steht nur der
+        // Teil, der darueber hinausgeht - also die gesetzliche Mindestpause an
+        // der Sechs-Stunden-Grenze, von der niemand weiss, ob sie genommen
+        // wurde.
+        //
+        // Vorher fiel im Entscheidungsfenster auch die Zwangspause weg. Die
+        // bezahlte Zeit sprang dadurch an der Grenze nach oben und hinter dem
+        // Fenster wieder ab - fuer Zeiten, die der Mitarbeiter nachweislich
+        // nicht gearbeitet hat. Ueberschreiben laesst sich der Abzug weiterhin,
+        // aber nur bewusst ueber den Pausen-Override des Tages.
+        $entscheidungNoetig = ($auto > $zwang)
+            && $this->istPausenEntscheidungNoetigNaheSchwelle($start, $ende, $auto);
 
         return [
-            'pause_minuten' => $entscheidungNoetig ? 0 : $auto,
+            'pause_minuten' => $entscheidungNoetig ? $zwang : $auto,
             'auto_pause_minuten' => $auto,
             'entscheidung_noetig' => $entscheidungNoetig,
         ];

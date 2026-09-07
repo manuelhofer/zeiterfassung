@@ -105,17 +105,20 @@ bis 6:30 h**), zieht das System **keine** Pause ab, sondern fragt. Ob bei
 knapp sechs Stunden tatsächlich Pause gemacht wurde, kann es nicht wissen, und
 eine falsch abgezogene halbe Stunde ist schlimmer als eine offene Frage.
 
-- Bis zur Entscheidung ist der Abzug **0,00 h**; die Tagesansicht sagt das mit
-  Grund und Betrag, das Dashboard sammelt die offenen Fälle unter
-  »Pausen-Entscheidung nötig«.
+- **Die Zwangspause wird trotzdem abgezogen.** Sie ist nicht strittig: Das
+  betriebliche Fenster liegt fest, und der Block hat es überlappt. Offen ist
+  nur der Teil darüber hinaus – im Beispiel die 15 Minuten, um die die
+  gesetzliche Mindestpause (30) das Frühstücksfenster (15) übersteigt.
+- Gibt es kein überlapptes Fenster, ist der Abzug bis zur Entscheidung
+  tatsächlich **0,00 h**.
+- Die Tagesansicht sagt das mit Grund und Betrag, das Dashboard sammelt die
+  offenen Fälle unter »Pausen-Entscheidung nötig«.
 - Die Entscheidung liegt in `pausenentscheidung`
   (`mitarbeiter_id`, `datum`, `entscheidung`).
 - Toleranz und Schwelle sind konfigurierbar
   (`pause_entscheidung_toleranz_minuten`, `pause_gesetz_schwelle1_stunden`).
-- **Folge, die man kennen muss:** In diesem Fenster wird auch eine
-  Zwangspause nicht abgezogen, obwohl der Block das Fenster nachweislich
-  überlappt hat. Die bezahlte Zeit steigt dadurch an der Grenze sprunghaft und
-  fällt dahinter wieder ab – bis entschieden ist.
+- Überschreiben lässt sich der Abzug jederzeit über den **Pausen-Override** des
+  Tages; der ersetzt dann alles, auch die Zwangspause.
 
 **2. Wer im Pausenfenster stempelt, bekommt dieses Fenster nicht abgezogen.**
 Endet ein Block **innerhalb** eines Pausenfensters (Beispiel: Fenster

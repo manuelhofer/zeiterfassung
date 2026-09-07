@@ -12,13 +12,17 @@ declare(strict_types=1);
  *   zwang  = Ueberlappung mit aktiven Pausenfenstern
  *   gesetz = Dauer > 9h -> 45, sonst Dauer > 6h -> 30, sonst 0  (strikt groesser)
  *   auto   = max(zwang, gesetz)
- *   entscheidung_noetig = auto > 0 UND Dauer in [6h, 6h+30min] (in Minuten)
- *   pause_minuten = entscheidung_noetig ? 0 : auto
+ *   entscheidung_noetig = auto > zwang UND Dauer in [6h, 6h+30min] (in Minuten)
+ *   pause_minuten = entscheidung_noetig ? zwang : auto
+ *
+ * Seit 07.09.2026: Die Zwangspause wird immer abgezogen. Sie ist nicht
+ * strittig - das betriebliche Fenster liegt fest und der Block hat es
+ * ueberlappt. Zur Entscheidung steht nur der Teil darueber hinaus.
  *
  * Der Grenzfall aus T-081 ist der interessante: Knapp ueber sechs Stunden wird
- * **keine** Pause abgezogen, bis ein Mensch entschieden hat, ob eine gemacht
- * wurde. Ein Skript, das diesen Fall nicht kennt, wuerde ihn fuer einen Fehler
- * halten.
+ * die **gesetzliche** Pause nicht abgezogen, bis ein Mensch entschieden hat, ob
+ * eine gemacht wurde. Ein Skript, das diesen Fall nicht kennt, wuerde ihn fuer
+ * einen Fehler halten.
  */
 
 return static function (Pruefgruppe $gruppe): void {
@@ -62,18 +66,29 @@ return static function (Pruefgruppe $gruppe): void {
     );
 
     // Genau 6h: die gesetzliche Schwelle ist strikt groesser, greift also nicht.
-    // Aber die Dauer liegt im Entscheidungsfenster - also wird nichts abgezogen.
+    // Zu entscheiden gibt es damit nichts - die Zwangspause steht fest und wird
+    // abgezogen (Ansage 07.09.2026).
     $gruppe->pruefe(
-        '07:00-13:00 (genau 6h, Grenzfall T-081)',
-        ['pause_minuten' => 0, 'auto_pause_minuten' => 15, 'entscheidung_noetig' => true],
+        '07:00-13:00 (genau 6h, nur Zwangspause)',
+        ['pause_minuten' => 15, 'auto_pause_minuten' => 15, 'entscheidung_noetig' => false],
         $block('07:00', '13:00')
     );
 
-    // 6h01: gesetzliche Pause greift, Entscheidungsfenster ebenfalls.
+    // 6h01: Die gesetzliche Pause (30) liegt ueber der Zwangspause (15) und
+    // faellt ins Entscheidungsfenster. Abgezogen wird trotzdem die Zwangspause -
+    // strittig sind nur die 15 Minuten Unterschied.
     $gruppe->pruefe(
-        '07:00-13:01 (6h01, noch im Entscheidungsfenster)',
-        ['pause_minuten' => 0, 'auto_pause_minuten' => 30, 'entscheidung_noetig' => true],
+        '07:00-13:01 (6h01, Zwangspause bleibt, Rest offen)',
+        ['pause_minuten' => 15, 'auto_pause_minuten' => 30, 'entscheidung_noetig' => true],
         $block('07:00', '13:01')
+    );
+
+    // Gegenprobe ohne betriebliches Fenster: Dann gibt es nichts Festes, und im
+    // Entscheidungsfenster wird tatsaechlich nichts abgezogen.
+    $gruppe->pruefe(
+        '13:00-19:01 (6h01 ohne Fenster, nichts Festes)',
+        ['pause_minuten' => 0, 'auto_pause_minuten' => 30, 'entscheidung_noetig' => true],
+        $block('13:00', '19:01')
     );
 
     // 6h31: eine Minute ueber der Toleranz - jetzt wird abgezogen.
