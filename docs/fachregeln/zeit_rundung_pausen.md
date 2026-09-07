@@ -159,11 +159,17 @@ der Tagesansicht und eine eigene Erkennung gibt.
   diese Bedingung wäre jedes vergessene Einstempeln als Nachtschicht
   durchgegangen (P-2026-09-07-01).
 
-**Folge, die man kennen muss:** Die Pausen werden **je Block** gerechnet
-(Abschnitt 4). Eine Nachtschicht von acht Stunden zerfällt in 2 h + 6 h –
-beide Teile bleiben unter der ersten Schwelle, es wird also **keine
-gesetzliche Pause** abgezogen. Dieselben acht Stunden am Tag kosten 45
-Minuten. Zwangspausen greifen weiterhin, sofern ein Fenster überlappt wird.
+- **Die Pause wird über die ganze Schicht gerechnet, nicht je Hälfte.** Die
+  Trennung an Mitternacht ist eine Zuordnung zu Kalendertagen, keine
+  Unterbrechung der Arbeit. Abgezogen wird der Betrag vollständig auf der
+  Hälfte, in der die Schicht **endet** – dort ist die Schwelle erreicht. Eine
+  Nachtschicht von acht Stunden ergibt damit dasselbe wie acht Stunden am Tag.
+
+  Bis 07.09.2026 wurde je Hälfte gerechnet: 22:00–06:00 zerfiel in 2 h + 6 h,
+  beide unter der Schwelle, also **gar keine** Pause – dreiviertel Stunden mehr
+  als bei derselben Arbeitszeit am Tag. Festgehalten in
+  `scripts/dev/faelle/06_nachtschicht.php`, das Nacht- und Tagschicht gleicher
+  Länge gegeneinander hält.
 
 ## 5. Tageswerte und Korrekturfelder
 

@@ -18,6 +18,74 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-07 nachtschicht-bekommt-ihre-pause
+
+### ANLASS
+Entscheidung zu D-09. Eine Nachtschicht wird an Mitternacht in zwei Blöcke
+getrennt, damit jede Stunde einem Kalendertag gehört. Die Pause wurde
+anschließend **je Block** gerechnet – und weil 22:00–06:00 in 2 h + 6 h
+zerfällt, blieb jede Hälfte unter der Sechs-Stunden-Schwelle:
+
+| Schicht | bezahlt | Pause |
+| --- | --- | --- |
+| 22:00–06:00 (8 h nachts) | 8,00 h | **0 min** |
+| 07:00–15:00 (8 h tags) | 7,25 h | 45 min |
+
+Dreiviertel Stunden Unterschied für dieselbe Arbeitszeit.
+
+### EINGELESEN
+- `services/ReportService.php`, `$convertBlocks` – dort entstehen Ist und Pause
+  je Block; die beiden Teilungsstellen liegen ein paar hundert Zeilen darüber.
+- `services/PausenService.php` – rechnet bewusst je Block (Fachregel
+  Abschnitt 4: »sonst bekäme ein zweiter langer Block keine Mindestpause«).
+  Die Mitternachtsteilung erzeugt aber keinen zweiten Block im Sinne dieser
+  Regel, sondern zerschneidet einen.
+
+### DATEIEN
+- `services/ReportService.php`
+- `scripts/dev/faelle/06_nachtschicht.php` (neu)
+- `docs/fachregeln/zeit_rundung_pausen.md`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Eine Nachtschicht von 22:00 bis 06:00 ergibt dieselbe Arbeitszeit und dieselbe
+Pause wie eine Tagschicht von 07:00 bis 15:00.
+
+### DONE
+- Die beiden Hälften merken sich die **ungeteilten** Schichtgrenzen (zwei
+  zusätzliche Felder im Block-Tupel).
+- Die Pause wird über die ganze Schicht bestimmt und fällt vollständig auf die
+  Hälfte, in der die Schicht endet. Dort ist die Schwelle erreicht, und die
+  Monatssumme stimmt unabhängig davon, auf welchem der beiden Tage der Abzug
+  steht.
+- Blöcke ohne Schichtgrenzen (der Normalfall) rechnen unverändert.
+
+### TEST
+Gemessen, ohne betriebliche Fenster (die liegen zu festen Uhrzeiten und träfen
+Tag und Nacht verschieden):
+
+| Schicht | Bloecke | Ist | Pause |
+| --- | --- | --- | --- |
+| 22:00–06:00 (8 h) | 2 | 7,50 h | 0,50 h |
+| 07:00–15:00 (8 h) | 1 | 7,50 h | 0,50 h |
+| 20:00–06:00 (10 h) | 2 | 9,25 h | 0,75 h |
+| 23:00–02:00 (3 h) | 2 | 3,00 h | 0,00 h |
+
+Neun Prüffälle, die Nacht- und Tagschicht gleicher Länge gegeneinander halten
+statt absolute Pausenlängen zu behaupten – die Aussage bleibt damit richtig,
+auch wenn jemand die Schwellen ändert. Skript 71 von 71.
+
+**Gegenprobe:** Mit der alten Rechnung je Hälfte fallen fünf der neun Fälle um
+(8 h nachts: Pause 0 statt 0,50; Ist 8,00 statt 7,50).
+
+### NICHT ERREICHT
+Der Abzug steht vollständig auf dem Tag, an dem die Schicht endet – auch wenn
+ein betriebliches Pausenfenster in der ersten Hälfte lag. Auf dem Tagesblatt
+sieht das ungewohnt aus; die Monatssumme ist richtig. Eine anteilige Verteilung
+wäre erklärbar, aber niemand könnte sie im Kopf nachrechnen.
+
+
 ## P-2026-09-07-06 pausenfenster-gilt-in-beide-richtungen
 
 ### ANLASS

@@ -364,6 +364,12 @@ class ReportService
                 $nachtshift = (int)($blk[4] ?? 0);
                 $zeitManuell = (($manStart === 1) || ($manEnd === 1)) ? 1 : 0;
 
+                // Slot 5/6: die ungeteilten Schichtgrenzen. Gesetzt nur bei den
+                // beiden Haelften einer Schicht ueber Mitternacht - siehe die
+                // Pausenrechnung weiter unten.
+                $schichtStart = ($blk[5] ?? null) instanceof \DateTimeImmutable ? $blk[5] : null;
+                $schichtEnde  = ($blk[6] ?? null) instanceof \DateTimeImmutable ? $blk[6] : null;
+
                 $kommenRohStr = ($kRoh instanceof \DateTimeImmutable) ? $kRoh->format('Y-m-d H:i:s') : null;
                 $gehenRohStr  = ($gRoh instanceof \DateTimeImmutable) ? $gRoh->format('Y-m-d H:i:s') : null;
 
@@ -410,8 +416,37 @@ class ReportService
                         $istStunden = sprintf('%.2f', $diffSekunden / 3600);
                     }
                     if ($diffSekunden > 0) {
-                        $pauseRes = $this->pausenService->berechnePausenMinutenUndEntscheidungFuerBlock($startDt, $endDt);
-                        $pauseMinuten = (int)($pauseRes['pause_minuten'] ?? 0);
+                        // Pause einer Nachtschicht: ueber die **ganze** Schicht
+                        // rechnen, nicht je Haelfte.
+                        //
+                        // Die Trennung an Mitternacht ist eine Zuordnung zu
+                        // Kalendertagen, keine Unterbrechung der Arbeit. Ohne
+                        // diese Klammer blieben beide Haelften unter der
+                        // Sechs-Stunden-Schwelle: Eine Nachtschicht von 22:00 bis
+                        // 06:00 bekam **gar keine** Pause, dieselben acht Stunden
+                        // am Tag dagegen 45 Minuten (Ansage vom 07.09.2026).
+                        //
+                        // Der Abzug faellt vollstaendig auf die Haelfte, in der
+                        // die Schicht **endet**. Dort ist die Schwelle erreicht,
+                        // und die Summe des Monats stimmt unabhaengig davon, auf
+                        // welchem der beiden Tage er steht.
+                        $pauseStartDt = $startDt;
+                        $pauseEndeDt  = $endDt;
+                        $istSchichtHaelfte = ($schichtStart instanceof \DateTimeImmutable
+                            && $schichtEnde instanceof \DateTimeImmutable);
+                        $istSchlussHaelfte = $istSchichtHaelfte
+                            && $endDt->getTimestamp() === $schichtEnde->getTimestamp();
+
+                        if ($istSchichtHaelfte) {
+                            $pauseStartDt = $schichtStart;
+                            $pauseEndeDt  = $schichtEnde;
+                        }
+
+                        $pauseMinuten = 0;
+                        if (!$istSchichtHaelfte || $istSchlussHaelfte) {
+                            $pauseRes = $this->pausenService->berechnePausenMinutenUndEntscheidungFuerBlock($pauseStartDt, $pauseEndeDt);
+                            $pauseMinuten = (int)($pauseRes['pause_minuten'] ?? 0);
+                        }
                         if ($pauseMinuten < 0) {
                             $pauseMinuten = 0;
                         }
@@ -536,8 +571,8 @@ class ReportService
                             $midnight = $blockStart->setTime(0, 0, 0)->modify('+1 day');
                             $manuellGrenze = ($blockStartManuell === 1 || $istManuell === 1) ? 1 : 0;
                             if ($midnight < $gehenNaechsterTag) {
-                                $bloecke[] = [$blockStart, $midnight, $blockStartManuell, $manuellGrenze, $blockStartNachtshift];
-                                $extraBlocks[$nextYmd][] = [$midnight, $gehenNaechsterTag, $manuellGrenze, $istManuell, $blockStartNachtshift];
+                                $bloecke[] = [$blockStart, $midnight, $blockStartManuell, $manuellGrenze, $blockStartNachtshift, $blockStart, $gehenNaechsterTag];
+                                $extraBlocks[$nextYmd][] = [$midnight, $gehenNaechsterTag, $manuellGrenze, $istManuell, $blockStartNachtshift, $blockStart, $gehenNaechsterTag];
                             } else {
                                 $bloecke[] = [$blockStart, $gehenNaechsterTag, $blockStartManuell, $istManuell, $blockStartNachtshift];
                             }
@@ -607,8 +642,8 @@ class ReportService
                                     $manuellGrenze = ($blockStartManuell === 1 || $firstGoManuell === 1) ? 1 : 0;
                                     // Nachtschicht soll im Report immer an Mitternacht getrennt werden:
                                     // Starttag zeigt bis 00:00, Folgetag startet um 00:00.
-                                    $bloecke[] = [$blockStart, $midnight, $blockStartManuell, $manuellGrenze, $blockStartNachtshift];
-                                    $extraBlocks[$nextYmd][] = [$midnight, $firstGoDt, $manuellGrenze, $firstGoManuell, $blockStartNachtshift];
+                                    $bloecke[] = [$blockStart, $midnight, $blockStartManuell, $manuellGrenze, $blockStartNachtshift, $blockStart, $firstGoDt];
+                                    $extraBlocks[$nextYmd][] = [$midnight, $firstGoDt, $manuellGrenze, $firstGoManuell, $blockStartNachtshift, $blockStart, $firstGoDt];
                                 } else {
                                     $bloecke[] = [$blockStart, $firstGoDt, $blockStartManuell, $firstGoManuell, $blockStartNachtshift];
                                 }

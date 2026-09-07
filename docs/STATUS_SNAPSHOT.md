@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Die Nachtschicht bekommt ihre Pause** (07.09.2026, P-2026-09-07-07). Die
+Teilung an Mitternacht machte aus acht Stunden zwei Blöcke unter der Schwelle –
+eine Nachtschicht kostete dadurch keine Pause, dieselbe Arbeitszeit am Tag 45
+Minuten. Gerechnet wird jetzt über die ganze Schicht.
+
 **Das Pausenfenster gilt in beide Richtungen** (07.09.2026,
 P-2026-09-07-06). »Wer im Pausenfenster stempelt, hat die Pause nicht
 gemacht« galt nur beim Abstempeln; wer um 12:45 anfing, verlor die 15 Minuten
@@ -162,11 +167,6 @@ Ein Satz je Task – die Begründung steht im Verlauf, nicht hier.
   `127.0.0.1`. Zu prüfen sind der Weg über HTTPS mit gültigem Zertifikat und
   die Uhren beider Server: Weichen sie mehr als 300 Sekunden voneinander ab,
   weist die Homepage jede Anfrage ab (die Meldung nennt das ausdrücklich).
-- **D-09 Nachtschicht ohne Pause** – die Teilung an Mitternacht macht aus acht
-  Stunden zwei Blöcke unter der Schwelle. 22:00–06:00 ergibt 8,00 h bezahlt
-  ohne Abzug, 07:00–15:00 dagegen 7,25 h. Vorschlag: die gesetzliche Pause je
-  **Schicht** statt je Block rechnen, wenn zwei Blöcke an Mitternacht
-  aneinanderstoßen.
 - **D-05 Umlaute im Verlauf** – `docs/arbeitsregeln.md` verlangt sie
   ausdrücklich auch dort, `docs/archiv/DEV_PROMPT_HISTORY.md` ist aber
   durchgängig in `ae/oe/ue/ss` geschrieben. Entweder die Regel oder die Datei
