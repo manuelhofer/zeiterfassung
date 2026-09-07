@@ -124,6 +124,19 @@ foreach ($buchungen as $b) {
         background: #fbfdff;
     }
 
+    .zeit-tagesergebnis {
+        margin: 0.6rem 0 0.9rem 0;
+        max-width: 72rem;
+        min-width: 0;
+    }
+
+    .zeit-tagesergebnis-werte {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1.2rem;
+        margin-top: 0.3rem;
+    }
+
     /* Die Begruendungsfelder tragen feste Pixelbreiten (320/360). Auf einem
        Telefon sind die breiter als der Bildschirm; `max-width` schlaegt die
        Inline-Breite und laesst sie mitschrumpfen, ohne sie am grossen
@@ -279,6 +292,40 @@ foreach ($buchungen as $b) {
 
         $zeitHatLuecke = ($zeitOffeneIds !== [] || $zeitVerwaisteIds !== []);
     ?>
+
+    <?php
+        /**
+         * Tagesergebnis - was der Tag am Ende ergibt.
+         *
+         * Bis 07.09.2026 stand hier nichts: Man korrigierte Zeiten und musste
+         * in die Monatsuebersicht wechseln, um zu sehen, was dabei
+         * herauskommt. Die Zahlen stammen aus derselben Rechnung wie
+         * Monatsuebersicht und PDF.
+         */
+        $tagesUebersicht = is_array($tagesUebersicht ?? null) ? $tagesUebersicht : null;
+        $zeitZahl = static fn (float $wert): string => number_format($wert, 2, ',', '');
+    ?>
+
+    <?php if ($tagesUebersicht !== null): ?>
+        <div class="admin-card zeit-tagesergebnis">
+            <strong>Ergebnis für diesen Tag</strong>
+            <div class="zeit-tagesergebnis-werte">
+                <span>Arbeitszeit: <strong><?php echo htmlspecialchars($zeitZahl((float)$tagesUebersicht['ist']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</strong></span>
+                <span>Pause: <strong><?php echo htmlspecialchars($zeitZahl((float)$tagesUebersicht['pause']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</strong></span>
+                <?php foreach (($tagesUebersicht['abwesenheiten'] ?? []) as $abwName => $abwWert): ?>
+                    <span><?php echo htmlspecialchars((string)$abwName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>:
+                        <strong><?php echo htmlspecialchars($zeitZahl((float)$abwWert), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</strong></span>
+                <?php endforeach; ?>
+                <?php if (($tagesUebersicht['tagestyp'] ?? '') !== ''): ?>
+                    <span class="muted"><?php echo htmlspecialchars((string)$tagesUebersicht['tagestyp'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="muted" style="margin-top: 0.35rem;">
+                Dieselbe Rechnung wie in der Monatsübersicht und im PDF – die
+                Arbeitszeit ist bereits gerundet und um die Pause gekürzt.
+            </div>
+        </div>
+    <?php endif; ?>
 
     <?php if ($zeitHatLuecke): ?>
         <?php

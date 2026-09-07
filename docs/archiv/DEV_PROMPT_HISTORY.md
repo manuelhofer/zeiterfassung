@@ -18,6 +18,59 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-10 tagesansicht-zeigt-das-tagesergebnis
+
+### ANLASS
+Die Tagesansicht ist die Maske, in der Zeiten korrigiert werden – und sie
+zeigte nirgends, **was der Tag ergibt**. Wer eine vergessene Buchung nachtrug,
+musste in die Monatsübersicht wechseln und dort die Zeile suchen, um zu sehen,
+ob es jetzt stimmt. Schon in der ersten Durchsicht am 06.09.2026 notiert, von
+Manuel zur Umsetzung freigegeben.
+
+### EINGELESEN
+- `services/ReportService.php` – woher die Zahlen kommen und dass die
+  Arbeitszeit aus den **Blöcken** stammt, nicht aus `arbeitszeit_stunden` der
+  Tageszeile. Genau darüber bin ich beim Bauen gestolpert: Die erste Fassung
+  zeigte 0,00 h für einen Tag mit neun Stunden.
+- `controller/ZeitController.php`, `tagesansicht()`.
+
+### DATEIEN
+- `controller/ZeitController.php`
+- `views/zeit/tagesansicht.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Tag von 07:00 bis 16:00 zeigt in der Tagesansicht »Arbeitszeit: 8,50 h,
+Pause: 0,50 h« – dieselben Zahlen wie die Monatsübersicht für diesen Tag.
+
+### DONE
+- Der Controller holt die Zahlen über `ReportService` und nicht aus einer
+  eigenen Rechnung. Wer hier korrigiert, will sehen, was **im Monatsbericht
+  und im PDF** herauskommt; eine zweite Rechnung daneben würde früher oder
+  später abweichen.
+- Die Maske zeigt Arbeitszeit, Pause, alle Abwesenheitsstunden des Tages (nur
+  die, die nicht null sind) und den Tagestyp – dazu den Satz, dass die
+  Arbeitszeit bereits gerundet und um die Pause gekürzt ist.
+- Ohne Ergebnis (Datum außerhalb, Fehler) bleibt der Kasten weg.
+
+### TEST
+| Tag | Anzeige |
+| --- | --- |
+| 02.09., 07:00–16:00 | Arbeitszeit 8,50 h · Pause 0,50 h · Arbeitstag |
+| 03.09., 8 h Urlaub | Arbeitszeit 0,00 h · Pause 0,00 h · Urlaub 8,00 h · Urlaub |
+
+Alle 73 Routen ohne unerwarteten Status, keine PHP-Meldung im Log,
+Fachlogik-Prüfskript 82 von 82. `php -l`.
+
+### NICHT ERREICHT
+Kein **Soll** und kein **Saldo** für den Tag. Beides bräuchte eine eigene
+Definition (Feiertag, Betriebsferien, Kurzarbeit, Eintrittsdatum), und der
+Report liefert das Soll nur je Monat. Eine im Tag selbst gerechnete Zahl würde
+irgendwann von der Monatszeile abweichen – genau das sollte diese Ergänzung ja
+verhindern.
+
+
 ## P-2026-09-07-09 standardrundung-folgt-der-betrieblichen-regel
 
 ### ANLASS

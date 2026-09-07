@@ -1,5 +1,10 @@
 ## Nächster Schritt (konkret)
 
+**Die Tagesansicht zeigt das Tagesergebnis** (07.09.2026, P-2026-09-07-10). In
+der Maske, in der Zeiten korrigiert werden, stand nirgends, was der Tag ergibt.
+Jetzt steht dort Arbeitszeit, Pause und die Abwesenheiten – aus derselben
+Rechnung wie Monatsübersicht und PDF.
+
 **Die Standardrundung folgt der betrieblichen Regel** (07.09.2026,
 P-2026-09-07-09). Der Seed stand auf »nächstgelegen« und machte aus 05:02 die
 Zeit 05:00 statt 05:30 – rund 45 Minuten pro Tag zu viel. Jetzt vier Regeln:

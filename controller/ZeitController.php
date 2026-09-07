@@ -1206,6 +1206,67 @@ class ZeitController
         $datum = $datumAnzeige;
         $istAdmin = $darfKorrigieren; // View-Flag (historischer Name)
 
+        // Tagesergebnis für die Kopfzeile der Maske.
+        //
+        // Bewusst über `ReportService` und nicht selbst gerechnet: Wer hier
+        // Zeiten korrigiert, will sehen, was **im Monatsbericht und im PDF**
+        // herauskommt - eine zweite Rechnung daneben würde früher oder später
+        // eine andere Zahl zeigen als das Blatt, das den Betrieb verlässt.
+        // Der Aufruf holt den ganzen Monat; die Maske ist keine heiße Strecke.
+        $tagesUebersicht = null;
+        try {
+            $dtTag = new DateTimeImmutable($datumAnzeige);
+            $monatsdaten = ReportService::getInstanz()->holeMonatsdatenFuerMitarbeiter(
+                $zielMitarbeiterId,
+                (int)$dtTag->format('Y'),
+                (int)$dtTag->format('n')
+            );
+
+            foreach (($monatsdaten['tageswerte'] ?? []) as $tagZeile) {
+                if (!is_array($tagZeile) || substr((string)($tagZeile['datum'] ?? ''), 0, 10) !== $datumAnzeige) {
+                    continue;
+                }
+
+                $zahl = static fn (string $feld): float =>
+                    (float)str_replace(',', '.', (string)($tagZeile[$feld] ?? '0'));
+
+                // Arbeitszeit und Pause kommen aus den **Bloecken**, nicht aus
+                // `arbeitszeit_stunden` der Tageszeile: Der Report summiert
+                // ebenfalls ueber die Bloecke, die Tageszeile bleibt bei
+                // Buchungen aus `zeitbuchung` auf 0,00 stehen. Wer hier die
+                // Tageszeile nimmt, zeigt eine Null, wo acht Stunden stehen.
+                $istSumme = 0.0;
+                $pauseSumme = 0.0;
+                if (empty($tagZeile['micro_arbeitszeit_ignoriert'])) {
+                    foreach (($tagZeile['arbeitsbloecke'] ?? []) as $blockZeile) {
+                        if (!is_array($blockZeile)) {
+                            continue;
+                        }
+                        $istSumme   += (float)str_replace(',', '.', (string)($blockZeile['ist_stunden'] ?? '0'));
+                        $pauseSumme += (float)str_replace(',', '.', (string)($blockZeile['pause_stunden'] ?? '0'));
+                    }
+                }
+
+                $tagesUebersicht = [
+                    'ist'      => round($istSumme, 2),
+                    'pause'    => round($pauseSumme, 2),
+                    'tagestyp' => (string)($tagZeile['tagestyp'] ?? ''),
+                    'abwesenheiten' => array_filter([
+                        'Arzt'       => $zahl('arzt_stunden'),
+                        'Krank LFZ'  => $zahl('krank_lfz_stunden'),
+                        'Krank KK'   => $zahl('krank_kk_stunden'),
+                        'Feiertag'   => $zahl('feiertag_stunden'),
+                        'Kurzarbeit' => $zahl('kurzarbeit_stunden'),
+                        'Urlaub'     => $zahl('urlaub_stunden'),
+                        'Sonstiges'  => $zahl('sonstige_stunden'),
+                    ], static fn (float $wert): bool => $wert > 0.001),
+                ];
+                break;
+            }
+        } catch (Throwable $e) {
+            $tagesUebersicht = null;
+        }
+
         require __DIR__ . '/../views/zeit/tagesansicht.php';
     }
 
