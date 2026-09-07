@@ -177,10 +177,20 @@ $dashboardDatumDeutsch = static function (string $wert): string {
         <div class="warning-panel">
             <div style="display:flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;">
                 <strong class="panel-titel">Achtung: Pausen-Entscheidung nötig</strong>
-                <span class="muted" style="font-size: 0.95rem;">(<?php echo (int)($pausenEntscheidungenOffenAnzahl ?? count($pausenEntscheidungenOffen)); ?> Fälle)</span>
+                <?php $pausenAnzahl = (int)($pausenEntscheidungenOffenAnzahl ?? count($pausenEntscheidungenOffen)); ?>
+                <span class="muted" style="font-size: 0.95rem;">(<?php echo $pausenAnzahl; ?> <?php echo $pausenAnzahl === 1 ? 'Fall' : 'Fälle'; ?>)</span>
             </div>
             <div style="margin-top: 0.45rem;">
-                In diesen Fällen wird aktuell <strong>keine Pause</strong> abgezogen, bis entschieden wurde.
+                Diese Tage liegen knapp an der Sechs-Stunden-Grenze. Ob dabei
+                tatsächlich Pause gemacht wurde, kann das System nicht wissen –
+                deshalb wird die <strong>gesetzliche Pause</strong> hier noch
+                <strong>nicht</strong> abgezogen. Ein betriebliches Pausenfenster,
+                das der Tag überlappt hat, ist bereits abgezogen.
+            </div>
+            <div class="muted" style="margin-top: 0.35rem;">
+                Am schnellsten geklärt ist das mit dem Mitarbeiter selbst: kurz
+                nachfragen, dann hier entscheiden. Solange nichts entschieden
+                ist, steht der Tag mit der längeren Arbeitszeit im Monatsbericht.
             </div>
 
             <div class="table-wrap">
@@ -204,10 +214,35 @@ $dashboardDatumDeutsch = static function (string $wert): string {
                         $ko = (string)($r['kommen'] ?? '');
                         $ge = (string)($r['gehen'] ?? '');
                         $am = (int)($r['auto_minuten'] ?? 0);
+
+                        // Datenbankschreibweise gehoert nicht auf den Bildschirm:
+                        // aus `2026-09-02` wird `02.09.2026`, aus
+                        // `2026-09-02 07:00:00` wird `07:00`. Der Wert fuer den
+                        // Verweis und das Formular bleibt ISO ($dt).
+                        $dtAnzeige = $dt;
+                        try {
+                            $dtAnzeige = (new DateTimeImmutable($dt))->format('d.m.Y');
+                        } catch (Throwable $e) {
+                            $dtAnzeige = $dt;
+                        }
+
+                        $nurUhrzeit = static function (string $wert): string {
+                            $wert = trim($wert);
+                            if ($wert === '') {
+                                return '';
+                            }
+                            try {
+                                return (new DateTimeImmutable($wert))->format('H:i');
+                            } catch (Throwable $e) {
+                                return $wert;
+                            }
+                        };
+                        $ko = $nurUhrzeit($ko);
+                        $ge = $nurUhrzeit($ge);
                         ?>
                         <tr>
                             <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;"><?php echo htmlspecialchars($dn, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
-                            <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;"><?php echo htmlspecialchars($dt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                            <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;"><?php echo htmlspecialchars($dtAnzeige, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                             <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;">
                                 <?php
                                 $tagUrl = '?seite=zeit_heute&datum=' . urlencode($dt) . '&mitarbeiter_id=' . urlencode((string)$mid);
@@ -216,7 +251,7 @@ $dashboardDatumDeutsch = static function (string $wert): string {
                             </td>
                             <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;"><?php echo htmlspecialchars($ko, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                             <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;"><?php echo htmlspecialchars($ge, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
-                            <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem; text-align:right;"><?php echo htmlspecialchars(sprintf('%.2f', ($am / 60.0)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</td>
+                            <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem; text-align:right;"><?php echo htmlspecialchars(number_format($am / 60.0, 2, ',', ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> h</td>
                             <td style="border-bottom: 1px solid #eee; padding: 0.45rem 0.5rem;">
                                 <form method="post" style="display:flex; gap: 0.4rem; flex-wrap: wrap;">
                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars((string)($csrfToken ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">

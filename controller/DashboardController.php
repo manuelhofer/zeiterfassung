@@ -465,8 +465,26 @@ class DashboardController
                             $jahr = (int)($ym[0] ?? 0);
                             $monat = (int)($ym[1] ?? 0);
 
-                            $tage = $reportService->holeMonatsdatenFuerMitarbeiter($mid, $jahr, $monat);
+                            // `holeMonatsdatenFuerMitarbeiter()` liefert das ganze
+                            // Buendel (mitarbeiter_id, jahr, monat, monatswerte,
+                            // tageswerte, monatszusammenfassung) - die Tage stehen
+                            // unter 'tageswerte'.
+                            //
+                            // Hier stand bis 07.09.2026 `foreach ($tage as $t)`
+                            // direkt ueber dem Buendel. Die Schleife lief dann ueber
+                            // 'mitarbeiter_id', 'jahr', 'monat' usw., fand nirgends
+                            // ein 'datum' und sprang jedes Mal weiter: Der ganze
+                            // Kasten "Pausen-Entscheidung noetig" blieb **immer**
+                            // leer, egal wie viele Faelle offen waren.
+                            $monatsdaten = $reportService->holeMonatsdatenFuerMitarbeiter($mid, $jahr, $monat);
+                            $tage = (is_array($monatsdaten) && isset($monatsdaten['tageswerte']) && is_array($monatsdaten['tageswerte']))
+                                ? $monatsdaten['tageswerte']
+                                : [];
+
                             foreach ($tage as $t) {
+                                if (!is_array($t)) {
+                                    continue;
+                                }
                                 $datum = (string)($t['datum'] ?? '');
                                 if ($datum === '') {
                                     continue;

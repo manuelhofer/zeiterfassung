@@ -1,5 +1,11 @@
 ## Nächster Schritt (konkret)
 
+**Das Dashboard meldet offene Pausenentscheidungen jetzt wirklich**
+(07.09.2026, P-2026-09-07-12). Der Kasten gibt es seit T-081, er war aber immer
+leer: Die Schleife lief über das Rückgabebündel statt über dessen
+`tageswerte`. Dazu ein Text, der sagt, was zu tun ist – kurz mit dem
+Mitarbeiter sprechen, dann entscheiden.
+
 **Das Monats-PDF markiert fehlende Stempel** (07.09.2026, P-2026-09-07-11).
 Die Monatsübersicht schreibt dort seit jeher »FEHLT«, das PDF ließ die Spalte
 leer – auf dem Blatt, das den Betrieb verlässt, fehlte der Hinweis.

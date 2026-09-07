@@ -18,6 +18,77 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-09-07-12 dashboard-meldet-offene-pausenentscheidungen-wirklich
+
+### ANLASS
+Manuel zur Sechs-Stunden-Grenze: **»Vielleicht beim Abstempeln prüfen, ob der
+Fall auftritt, und aufs Dashboard eine Info für die Rollen ausgeben, die mit
+den Zeiten zu tun haben – hey, hier ist was komisch, schau mal oder red mal mit
+dem Angestellten.«**
+
+Beim Nachsehen, was davon schon da ist: Der Kasten »Achtung:
+Pausen-Entscheidung nötig« existiert seit T-081, er richtet sich an die
+richtigen Rollen (`DASHBOARD_ZEITWARNUNGEN_SEHEN`, Chef, Personalbüro) – und er
+war **immer leer**. Die Schleife lief über das falsche Array:
+
+```php
+$tage = $reportService->holeMonatsdatenFuerMitarbeiter($mid, $jahr, $monat);
+foreach ($tage as $t) { ... if ($datum === '') continue; ... }
+```
+
+`holeMonatsdatenFuerMitarbeiter()` liefert das ganze Bündel – `mitarbeiter_id`,
+`jahr`, `monat`, `monatswerte`, `tageswerte`, `monatszusammenfassung`. Die
+Schleife lief also über diese sechs Schlüssel, fand nirgends ein `datum` und
+sprang jedes Mal weiter. Kein Fall hat es je auf das Dashboard geschafft.
+
+### EINGELESEN
+- `controller/DashboardController.php`, der Block »Pausen-Entscheidung nötig?«.
+- `services/ReportService.php`, Rückgabeformat von
+  `holeMonatsdatenFuerMitarbeiter()` (steht im Docblock, Zeile 1609 ff.).
+- `views/dashboard/index.php`, der Kasten und sein Text.
+
+### DATEIEN
+- `controller/DashboardController.php`
+- `views/dashboard/index.php`
+- `docs/archiv/DEV_PROMPT_HISTORY.md`
+- `docs/STATUS_SNAPSHOT.md`
+
+### AKZEPTANZKRITERIUM
+Ein Tag von 07:00 bis 13:15 mit offener Pausenentscheidung erscheint auf dem
+Dashboard unter »Achtung: Pausen-Entscheidung nötig« mit Name, Datum, Zeiten
+und den beiden Knöpfen.
+
+### DONE
+- Die Schleife läuft über `$monatsdaten['tageswerte']`. Der Kasten füllt sich.
+- Der Text sagt jetzt, was los ist und was zu tun ist: warum das System es
+  nicht selbst entscheiden kann, dass ein betriebliches Pausenfenster bereits
+  abgezogen ist (seit P-2026-09-07-05), dass der Tag bis zur Entscheidung mit
+  der längeren Arbeitszeit im Monatsbericht steht – und der Rat, kurz mit dem
+  Mitarbeiter zu sprechen.
+- Datum und Zeiten in der Tabelle stehen deutsch statt in
+  Datenbankschreibweise (`02.09.2026` statt `2026-09-02`, `07:00` statt
+  `2026-09-02 07:00:00`), die Auto-Pause mit Komma.
+- »(1 Fall)« statt »(1 Fälle)«.
+
+### TEST
+Ein Tag 07:00–13:15 angelegt (Frühstücksfenster 09:00–09:15):
+- vorher: Dashboard ohne den Kasten, obwohl die Tagesansicht die offene
+  Entscheidung anzeigte.
+- nachher: »Achtung: Pausen-Entscheidung nötig (1 Fall)«, Zeile
+  »Tages Probe | 02.09.2026 | 07:00 | 13:15 | 0,50 h« samt »Tag öffnen« und
+  den Entscheidungsknöpfen.
+
+Alle 73 Routen ohne unerwarteten Status, keine PHP-Meldung im Log,
+Fachlogik-Prüfskript 82 von 82. `php -l`.
+
+### NICHT ERREICHT
+Eine Prüfung **beim Abstempeln am Terminal** gibt es weiterhin nicht – der
+Fall entsteht dort zwar, gemeldet wird er aber erst beim nächsten Blick aufs
+Dashboard. Für den Mitarbeiter am Gerät wäre eine Meldung auch der falsche
+Ort: Entscheiden darf er es nicht. Wenn es schneller gehen soll, wäre eine
+Benachrichtigung an die Vorgesetzten der richtige Weg – eigenes Thema.
+
+
 ## P-2026-09-07-11 monats-pdf-markiert-fehlende-stempel
 
 ### ANLASS
