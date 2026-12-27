@@ -18,6 +18,24 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-12-27-02 wartungsseite-mit-titel-und-fehlerseite
+
+### EINGELESEN
+P-2026-09-06-18 und -19, `core/Meldung.php`, `controller/WartungController.php`,
+`views/wartung/index.php`.
+### DATEIEN
+controller/WartungController.php, views/wartung/index.php, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+„Backup und Updates" steht im Browser-Tab, und wer das Recht nicht hat, sieht
+eine vollständige Meldungsseite mit Rechtecode statt eines nackten Satzes.
+### DONE
+Die Seite entstand auf GitHub, die beiden Regeln am PC; erst nach dem
+Zusammenführen trafen sie aufeinander. HTTP-Status 403 bleibt.
+### TEST
+Mit und ohne Recht in der Prüfumgebung aufgerufen; `wartung_integration.py`.
+### NEXT
+Übrige Geräteuhr-Stellen am Terminal.
+
 ## P-2026-12-27-01 pc-und-github-stand-zusammengefuehrt
 
 ### ANLASS

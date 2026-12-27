@@ -8,7 +8,7 @@ final class WartungController
         $auth = AuthService::getInstanz();
         $darfBackup = $auth->istAngemeldet() && $auth->hatRecht('BACKUP_VERWALTEN');
         $darfUpdate = $auth->istAngemeldet() && $auth->hatRecht('UPDATE_VERWALTEN');
-        if (!$darfBackup && !$darfUpdate) { http_response_code(403); echo 'Keine Berechtigung zur Wartung.'; return; }
+        if (!$darfBackup && !$darfUpdate) { Meldung::zeigeKeinRecht('Backups und Updates zu verwalten', 'BACKUP_VERWALTEN oder UPDATE_VERWALTEN'); return; }
         $_SESSION['wartung_status_bis'] = time() + 7200;
         $_SESSION['wartung_status_mitarbeiter'] = $auth->holeAngemeldeteMitarbeiterId();
         if (Helper::istPost()) {
@@ -16,7 +16,7 @@ final class WartungController
                 if (!Csrf::istGueltig('wartung')) { throw new RuntimeException('Die Formularsitzung ist abgelaufen. Bitte neu laden.'); }
                 $aktion = Helper::leseString($_POST, 'aktion');
                 if (($aktion === 'backup' && !$darfBackup) || (in_array($aktion, ['pruefen', 'update'], true) && !$darfUpdate)) {
-                    http_response_code(403); echo 'Keine Berechtigung für diese Aktion.'; return;
+                    Meldung::zeigeKeinRecht('diese Aktion auszuführen', $aktion === 'backup' ? 'BACKUP_VERWALTEN' : 'UPDATE_VERWALTEN', ['?seite=wartung' => 'Zurück zu Backup und Updates']); return;
                 }
                 WartungAuftrag::einreichen($aktion, Helper::leseString($_POST, 'commit'), (int)$auth->holeAngemeldeteMitarbeiterId());
                 $_SESSION['wartung_flash'] = 'Auftrag vorgemerkt. Der Wartungsdienst übernimmt ihn automatisch; du kannst diese Seite schließen.';

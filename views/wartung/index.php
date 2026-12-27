@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+$seitenTitel = 'Backup und Updates';
 require __DIR__ . '/../layout/header.php';
 $h = static fn($wert): string => htmlspecialchars((string)$wert, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
