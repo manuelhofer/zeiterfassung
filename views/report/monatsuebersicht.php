@@ -796,6 +796,7 @@ if (is_array($tageswerte) && $tageswerte !== []) {
         min-width: 2rem;
         padding-left: 0.45rem;
         padding-right: 0.45rem;
+        flex-shrink: 0;
     }
 
     .report-stepper select,
@@ -809,6 +810,22 @@ if (is_array($tageswerte) && $tageswerte !== []) {
         flex: 1 1 13rem;
         min-width: 0;
         max-width: 20rem;
+    }
+
+    .report-scroll-hinweis {
+        display: none;
+    }
+
+    @media screen and (max-width: 900px) {
+        .report-scroll-hinweis {
+            display: block;
+        }
+    }
+
+    @media print {
+        .report-tageswerte {
+            overflow: visible;
+        }
     }
 </style>
 
@@ -1253,7 +1270,8 @@ if (is_array($tageswerte) && $tageswerte !== []) {
             <span>»roh:« unter einer Zeit ist der ungerundete Wert.</span>
         </div>
 
-        <div class="table-wrap">
+        <p class="report-scroll-hinweis">Weitere Spalten: Tabelle seitlich verschieben.</p>
+        <div class="table-wrap report-tageswerte" role="region" aria-label="Tageswerte der Monatsübersicht" tabindex="0">
         <table>
             <thead>
             <tr>

@@ -24,9 +24,11 @@ $hatBetriebsferienAdminRecht  = false;
 $hatQueueAdminRecht           = false;
 $hatTerminalAdminRecht         = false;
 $hatPortalAdminRecht           = false;
+$hatWartungRecht = false;
 $hatKonfigurationAdminRecht   = false;
 $hatAuditLogAdminRecht        = false;
 $hatKrankzeitraumAdminRecht   = false;
+$hatKurzarbeitAdminRecht     = false;
 $hatUrlaubKontingentAdminRecht = false;
 $hatUrlaubGenehmigungRecht  = false;
 
@@ -67,6 +69,7 @@ if ($auth->istAngemeldet()) {
     // keine Installation, die es noch nicht kennt - und wer Personendaten
     // aus dem Haus laesst, soll ausdruecklich dafuer berechtigt sein.
     $hatPortalAdminRecht           = $auth->hatRecht('PORTAL_VERWALTEN');
+    $hatWartungRecht = $auth->hatRecht('BACKUP_VERWALTEN') || $auth->hatRecht('UPDATE_VERWALTEN');
     $hatAuditLogAdminRecht         = $auth->hatRecht('KONFIGURATION_VERWALTEN') || $auth->hatRecht('ROLLEN_RECHTE_VERWALTEN') || $hatLegacyAdminRolle;
 
     // Diese Rechte-Codes sind (noch) nicht überall geseedet – Legacy-Fallback bleibt aktiv.
@@ -74,6 +77,8 @@ if ($auth->istAngemeldet()) {
     $hatKonfigurationAdminRecht    = $auth->hatRecht('KONFIGURATION_VERWALTEN') || $hatLegacyAdminRolle;
     $hatUrlaubKontingentAdminRecht = $auth->hatRecht('URLAUB_KONTINGENT_VERWALTEN') || $hatLegacyAdminRolle;
     $hatKrankzeitraumAdminRecht   = $auth->hatRecht('KRANKZEITRAUM_VERWALTEN') || $hatKonfigurationAdminRecht || $hatLegacyAdminRolle;
+    // Gleicher Zugang wie in KurzarbeitAdminController::pruefeZugriff().
+    $hatKurzarbeitAdminRecht     = $auth->hatRecht('KURZARBEIT_VERWALTEN') || $hatKonfigurationAdminRecht;
 }
 
     // Recht: Urlaub genehmigen. Der Menüpunkt erscheint auch dann, wenn die
@@ -144,12 +149,15 @@ $navVerwaltungAktiv = in_array($seite, [
     'feiertag_admin',
     'feiertag_admin_bearbeiten',
     'zeit_rundungsregel_admin',
+    'kurzarbeit_admin',
+    'kurzarbeit_admin_bearbeiten',
     'konfiguration_admin',
     'konfiguration_admin_bearbeiten',
     'queue_admin',
     'terminal_admin',
     'terminal_admin_bearbeiten',
     'portal_admin',
+    'wartung',
     'audit_logs',
 ], true);
 
@@ -159,8 +167,10 @@ $hatVerwaltungMenue = $hatMaschineAdminRecht
     || $hatRundungsregelAdminRecht
     || $hatKonfigurationAdminRecht
     || $hatKrankzeitraumAdminRecht
+    || $hatKurzarbeitAdminRecht
     || $hatQueueAdminRecht
     || $hatTerminalAdminRecht
+    || $hatWartungRecht
     || $hatPortalAdminRecht
     || $hatAuditLogAdminRecht;
 
@@ -175,10 +185,14 @@ if ($hatKonfigurationAdminRecht) {
     $navVerwaltungStartUrl = '?seite=zeit_rundungsregel_admin';
 } elseif ($hatKrankzeitraumAdminRecht) {
     $navVerwaltungStartUrl = '?seite=konfiguration_admin&tab=krankzeitraum';
+} elseif ($hatKurzarbeitAdminRecht) {
+    $navVerwaltungStartUrl = '?seite=kurzarbeit_admin';
 } elseif ($hatQueueAdminRecht) {
     $navVerwaltungStartUrl = '?seite=queue_admin';
 } elseif ($hatTerminalAdminRecht) {
     $navVerwaltungStartUrl = '?seite=terminal_admin';
+} elseif ($hatWartungRecht) {
+    $navVerwaltungStartUrl = '?seite=wartung';
 } elseif ($hatPortalAdminRecht) {
     $navVerwaltungStartUrl = '?seite=portal_admin';
 } elseif ($hatAuditLogAdminRecht) {
@@ -1151,11 +1165,17 @@ if ($hatKonfigurationAdminRecht) {
                 <?php if ($hatKrankzeitraumAdminRecht): ?>
                     <a href="?seite=konfiguration_admin&amp;tab=krankzeitraum">Krank (LF/KK)</a>
                 <?php endif; ?>
+                <?php if ($hatKurzarbeitAdminRecht): ?>
+                    <a href="?seite=kurzarbeit_admin">Kurzarbeit planen</a>
+                <?php endif; ?>
                 <?php if ($hatQueueAdminRecht): ?>
                     <a href="?seite=queue_admin">Offline-Queue</a>
                 <?php endif; ?>
                 <?php if ($hatTerminalAdminRecht): ?>
                     <a href="?seite=terminal_admin">Terminals</a>
+                <?php endif; ?>
+                <?php if ($hatWartungRecht): ?>
+                    <a href="?seite=wartung">Backup und Updates</a>
                 <?php endif; ?>
                 <?php if ($hatPortalAdminRecht): ?>
                     <a href="?seite=portal_admin">Mitarbeiterportal</a>

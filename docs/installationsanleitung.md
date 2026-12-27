@@ -9,137 +9,179 @@ Nur zum Ausprobieren oder Entwickeln auf dem eigenen Rechner? Dann ist
 `docs/lokale_entwicklungsumgebung.md` der schnellere Weg – diese Anleitung hier
 beschreibt die Installation auf einem Server.
 
-## Voraussetzungen
+## 1) Standardinstallation auf Debian oder Raspberry Pi OS
 
-- PHP mit Erweiterungen: `pdo`, `pdo_mysql`, `mbstring`, `json`, `gd`
-  (`gd` wird für QR-Codes und Barcodes gebraucht)
-  - **Mindestversion: PHP 8.2** (Debian 12 / Raspberry Pi OS Bookworm)
-  - Neuere PHP-Versionen werden unterstützt; entwickelt und getestet wird
-    gegen die jeweils aktuelle Version. Details zur Versionsbaseline:
-    `docs/arbeitsregeln.md`, Abschnitt 7.
-- Webserver (Apache oder Nginx)
-- MySQL oder MariaDB (empfohlen: die LTS-Linie von MariaDB)
-- Git (für den Klon)
-
-## 1) Projekt holen
+Die automatische Installation ist für einen eigenen Zeiterfassungsserver mit
+lokaler MariaDB und Apache/PHP-FPM gedacht (PHP mindestens 8.2).
 
 ```bash
-git clone <REPO-URL> zeiterfassung
-cd zeiterfassung
+sudo git clone https://github.com/manuelhofer/zeiterfassung.git /var/www/zeiterfassung
+cd /var/www/zeiterfassung
+sudo bash scripts/installieren.sh
 ```
 
-## 2) Datenbank anlegen
+Das Skript installiert Pakete, richtet Datenbank, zufällige lokale Zugangsdaten,
+Dateirechte und Webserver ein und startet den Wartungsdienst. Vorhandene lokale
+Anwendungskonfiguration wird erhalten. Es ist kein zusätzlicher Befehl für
+Backup oder Updates nötig.
 
-1. Lege eine leere Datenbank `zeiterfassung` an.
-2. Lege einen Datenbank-Benutzer an (oder verwende einen vorhandenen) und
-   erteile die nötigen Rechte.
-3. Importiere das Schema:
+Wurde das Repository beispielsweise unter `/root/zeiterfassung` heruntergeladen,
+verschiebt der Installer es automatisch nach `/var/www/zeiterfassung`, weil der
+Webserver `/root` nicht betreten kann. Konfiguration und Git-Verzeichnis bleiben
+erhalten; `/root` wird nicht freigegeben. Ein bereits belegtes Ziel wird nicht
+überschrieben. Danach für weitere Git-Befehle den neuen Projektordner verwenden.
 
-```bash
-mysql -u <USER> -p zeiterfassung < sql/01_initial_schema.sql
+Ist eine ältere Installation mit `runuser: fehlgeschlagen (Exit 1)` unter `/root`
+abgebrochen, im bisherigen Projektordner `git pull --ff-only` und nochmals
+`bash scripts/installieren.sh` als root ausführen. Die bereits angelegte lokale
+Konfiguration und Datenbank werden weiterverwendet; sie müssen nicht gelöscht
+werden. Der Installer führt den nötigen Umzug selbst aus.
+
+Die Webserver-Konfiguration bedient das Verzeichnis `public/` auf Port 80 und
+ersetzt dabei die Debian-Standardseite. MariaDB nimmt Verbindungen für die
+reguläre Terminal-Kopplung über das LAN an. Der Server ist für das interne
+Betriebsnetz vorgesehen; bestehende Sonderkonfigurationen, Hosting und externe
+Datenbanken sind kein Ziel dieses Installers.
+
+### Windows mit XAMPP
+
+Auf einem eigenen Windows-Backend **XAMPP mit PHP mindestens 8.2** unter
+`C:\xampp` und **Git für Windows für alle Benutzer** installieren. Andere
+Laufwerke sind möglich, XAMPP muss direkt unter dem Laufwerk liegen.
+PowerShell **als Administrator** öffnen und ausführen:
+
+```powershell
+git -c core.autocrlf=false clone https://github.com/manuelhofer/zeiterfassung.git C:\xampp\zeiterfassung
+cd C:\xampp\zeiterfassung
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\installieren.ps1
 ```
 
-Weitere Details zum Schema findest du in `sql/README.md`.
+Danach `http://localhost/` oder die Server-IP im Browser öffnen. Die normale
+Erstanmeldung und die Backup-/Updateknöpfe sind dieselben wie unter Linux.
+Der Installer erkennt XAMPP, aktiviert PHP-Erweiterungen, erstellt Datenbank
+und Zugangsdaten und richtet Apache, MariaDB und die Windows-Aufgabenplanung
+für den automatischen Start ohne Benutzeranmeldung ein. Eine separat
+auszufüllende Wartungskonfiguration ist nicht erforderlich.
 
-## 3) Konfiguration setzen
+Apache und MySQL zuvor im XAMPP-Control-Panel stoppen, falls sie dort bereits
+ohne Windows-Dienst laufen. Danach übernehmen Windows-Dienste den Start.
+Der Installer ist für einen eigenen Zeiterfassungsserver mit den normalen
+XAMPP-DB-Einstellungen (lokale MariaDB, Port 3306, ursprünglicher root-Zugang)
+gedacht; eine gemeinsam für andere Websites genutzte oder besonders angepasste
+XAMPP-Installation ist kein automatischer Standardfall. NTFS ist erforderlich.
+Der Installer erlaubt Apache und MariaDB in der Windows-Firewall für das
+lokale Subnetz in privaten beziehungsweise Domänennetzen. Das Betriebsnetz
+muss deshalb in Windows als privat oder Domänennetz geführt werden.
 
-Lege die produktiven Zugangsdaten in `config/config.local.php` ab (nicht
-versioniert). Starte mit der Vorlage:
+Vorhandene Konfiguration, Datenbank, Schlüssel und Versionsstand werden bei
+einer Wiederholung erhalten. Liegt das Projekt in einem anderen Ordner, zieht
+es automatisch nach `<XAMPP>\zeiterfassung` um; ein belegtes Ziel wird nicht
+überschrieben. Ausgeliefert wird ausschließlich `public/`. Der Installer
+schützt Programmcode und private Sicherungen mit NTFS-Rechten und betreibt
+Apache als LocalService. Zusätzliche kostenpflichtige Programme sind nicht nötig.
 
-```bash
-cp config/config.php.example config/config.local.php
-```
+## 2) Erste Anmeldung
 
-Passe anschließend mindestens die Datenbank-Zugangsdaten sowie `base_url` an.
-Alternativ kannst du die Werte über Umgebungsvariablen setzen (siehe
-`config/config.php`).
+Serveradresse im Browser öffnen und im vorhandenen Erstinstallationsformular
+den ersten Administrator anlegen. Bei einer bestehenden Installation wie
+gewohnt anmelden. Unter **Verwaltung → Backup und Updates** stehen die Knöpfe
+nach der automatischen Vorbereitung bereit.
 
-## 4) Dateirechte prüfen
+## 3) Backend und Terminals aktuell halten
 
-Stelle sicher, dass der Webserver auf das Projektverzeichnis zugreifen darf.
-In der Regel reicht Leserechte für den Code und Schreibrechte für
-`public/uploads/`, falls Uploads genutzt werden.
+**Nach Updates suchen**, danach bei einem Angebot **Jetzt aktualisieren**.
+Die Sicherung und Verteilung an alle aktiven Terminals laufen automatisch.
+Ein eigenständiges Backup ist über **Backup erstellen** möglich.
 
-Beispiel (Besitzer/Gruppe anpassen):
+Es gibt keine eigene Wartungskonfiguration und keine zusätzlichen SSH-Zugänge.
+Ablauf, Fehleranzeigen und Wiederherstellung:
+[Backup und Updates](wartung_betrieb.md).
 
-```bash
-sudo chown -R www-data:www-data /pfad/zur/zeiterfassung
-sudo chmod -R u=rwX,g=rX,o= /pfad/zur/zeiterfassung
-sudo chmod -R u=rwX,g=rwX,o= /pfad/zur/zeiterfassung/public/uploads
-```
+## 4) Bestehende Installation übernehmen
 
-## 5) Webserver konfigurieren
+Den gemeinsamen neuen Programmstand zunächst auf Backend und Terminals
+normal ausliefern. Die jeweiligen Installer bereiten den Dienst selbst vor;
+das Terminal verwendet seine bestehende Kopplung weiter. Migrationen 14/15
+werden automatisch vorbereitet. Ältere fachliche Bestandsmigrationen bis 13
+müssen bereits abgeschlossen sein.
 
-Der Document-Root muss auf `public/` zeigen:
+## 5) Abweichende Serverkonfiguration
 
-```
-/pfad/zur/zeiterfassung/public
-```
+Bei einer eigenen Apache-/Nginx-, externen DB- oder Hostingkonfiguration muss
+die betreuende Person die zugehörigen Systemvoraussetzungen prüfen. Der
+vollautomatische Standardinstaller ist dafür nicht ausgelegt. Der Document-Root
+muss ausschließlich auf `public/` zeigen; Sicherungen und private Wartungsdaten
+liegen außerhalb des Programmordners. PHP-Konfiguration liegt unter
+`config/config.local.php` und gehört nicht ins Repository.
 
-### Apache (vHost-Beispiel)
+## 6) Prüfung
 
-```apache
-<VirtualHost *:80>
-    ServerName example.org
-    DocumentRoot /pfad/zur/zeiterfassung/public
-
-    <Directory /pfad/zur/zeiterfassung/public>
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
-```
-
-### Nginx (Server-Block-Beispiel)
-
-```nginx
-server {
-    listen 80;
-    server_name example.org;
-    root /pfad/zur/zeiterfassung/public;
-    index index.php;
-
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_pass unix:/run/php/php-fpm.sock;
-    }
-}
-```
-
-## 6) Start & Test
-
-Rufe im Browser die Basis-URL auf (z. B. `https://example.org/zeiterfassung`).
-Wenn die Seite leer bleibt oder Fehler zeigt, prüfe:
-
-- PHP-Fehler-Logs des Webservers
-- Konfiguration in `config/config.local.php`
-- Datenbank-Zugangsdaten
-
-Für wiederholbare technische und manuelle Prüfungen siehe
-`docs/wartungscheckliste.md`.
+Anmeldung, gewöhnliche Terminal-Kopplung und ein gemeinsames Backup prüfen.
+Danach einen Wiederherstellungstest auf separatem Gerät durchführen.
+Weitere Prüfungen: [Wartungscheckliste](wartungscheckliste.md).
+Die Paketinstallation sowie Apache/FPM und Systemd müssen auf einem echten
+Zielgerät abgenommen werden; lokale Anwendungstests ersetzen das nicht.
 
 ## 7) Terminal-Installation (optional)
 
-**Ein Hallenterminal wird nicht nach dieser Anleitung aufgesetzt**, sondern mit
-zwei eigenen Skripten:
+Auf einem **frisch installierten, ausschließlich dafür vorgesehenen Linux-Gerät**
+mit systemd (Zielsystem: Debian / Raspberry Pi OS) diese beiden Befehle ausführen:
 
 ```bash
-sudo ./scripts/terminal/install_terminal.sh    # Grundsystem
-sudo ./scripts/terminal/install_kiosk.sh       # Vollbildbrowser beim Start
-sudo ./scripts/terminal/install_peripherie.sh  # RFID-Leser, Touchscreen
-sudo ./scripts/terminal/selbsttest.sh          # ist das Gerät einsatzbereit?
+curl -fL https://raw.githubusercontent.com/manuelhofer/zeiterfassung/main/scripts/terminal/installieren.sh -o terminal-installieren.sh
+sudo bash terminal-installieren.sh
 ```
 
-Alle vier lesen dieselbe Antwortdatei (`scripts/terminal/terminal.conf`,
-Vorlage daneben) und dürfen mehrfach laufen. Der Selbsttest ändert nichts und
-liefert am Ende eine Liste mit OK/FEHLT – vor dem Verlassen des Geräts.
+Für den Download muss `curl` vorhanden sein (auf Debian bei Bedarf einmal
+`sudo apt-get install curl`). Das Terminal braucht während der Erstinstallation
+Internet für GitHub, Systempakete und bei seriellen Lesern Python-Bibliotheken.
+Linux selbst muss bereits installiert und mit dem Netzwerk verbunden sein.
 
-Das erste richtet Pakete, Code, Webserver und die lokale Ausweichdatenbank ein
+Der Installer holt `main` nach `/opt/zeiterfassung`, richtet Grundsystem,
+lokale Offline-Datenbank, Wartungsdienst, Vollbildbrowser und Peripherie ein,
+prüft die Vorbereitung und startet die Einrichtungsseite. Er ersetzt die
+grafische Anmeldung durch den Kiosk-Autostart. Gefragt wird nur nach Lesertyp,
+Tastaturlayout und Bildschirmdrehung; beim seriellen Leser zusätzlich nach
+Anschluss und Baudrate. Keine Konfigurationsdatei von Hand bearbeiten.
+
+Für **USB-Leser im Tastaturmodus, deutsches Layout und einen ungedrehten
+Bildschirm** geht es ohne Hardwarefragen:
+
+```bash
+sudo bash terminal-installieren.sh --standard
+```
+
+USB bedeutet hier ausdrücklich Tastaturmodus; serielle USB-Leser benötigen die
+Auswahl „serieller Leser“. Für **RC522 direkt am SPI** Auswahl 4 verwenden.
+`bash terminal-installieren.sh --anschluss` zeigt vorab ohne Änderungen den
+[Anschlussplan mit Pins und Signalnamen](terminal/rc522_anschluss.md).
+Bekannte Pi-Modelle werden erkannt; andere Platinen benötigen ihren Hersteller-
+Pinplan und einen vorhandenen Linux-SPI-Anschluss. Wenn der Installer für SPI
+einen Neustart meldet, danach denselben Befehl erneut starten; die Auswahl bleibt erhalten.
+
+Bei einem Fehler stoppt der Ablauf. Nach Beheben der Ursache denselben Befehl
+wiederholen: gespeicherte Hardwareauswahl und bereits heruntergeladene Dateien
+werden weiterverwendet. Eine falsche Hardwareauswahl lässt sich vor der Kopplung
+mit `sudo bash terminal-installieren.sh --hardware` korrigieren. Ein eingerichtetes Gerät oder ein fremdes Projekt im
+Zielordner wird abgewiesen. Programmupdates später über das Backend starten.
+Die Antwortdatei liegt geschützt unter
+`/var/lib/zeiterfassung-terminal-installation/terminal.conf`, das Protokoll unter
+`/var/log/zeiterfassung-terminal-setup.log`.
+
+Nach der Kopplung **Bildschirm, Touch und einen echten RFID-/Barcode-Scan**
+prüfen. Der vollständige Selbsttest bleibt verfügbar:
+
+```bash
+sudo bash /opt/zeiterfassung/scripts/terminal/selbsttest.sh /var/lib/zeiterfassung-terminal-installation/terminal.conf
+```
+
+Die bisherigen Einzelwerkzeuge `install_terminal.sh`, `install_kiosk.sh` und
+`install_peripherie.sh` bleiben für gezielte Einrichtung/Reparatur vorhanden;
+sie sind keine Programmupdater. Die technische Vorprüfung des gemeinsamen
+Installers erlaubt lediglich die noch ausstehende Kopplung und den erst danach
+startenden Kiosk; der normale Selbsttest verlangt weiterhin beides.
+
+Das Grundsystem richtet Pakete, Code, Webserver und die lokale Ausweichdatenbank ein
 und legt
 `config/config.local.php` bewusst **nicht** an. Das Gerät startet
 unkonfiguriert, zeigt seine Einrichtungsseite und holt sich Server-Adresse,

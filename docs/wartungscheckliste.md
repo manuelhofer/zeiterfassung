@@ -127,6 +127,21 @@ Nach Änderungen am Terminal:
 
 Nach Änderungen an den Installationsskripten (`scripts/terminal/`):
 
+- `python3 scripts/tests/terminal_installer.py` prüft den gemeinsamen Einstieg
+  isoliert ohne echte Paketinstallation, Dienste oder Datenbanken; dazu gehören
+  Fehlerabbruch, Wiederanlauf, Bestandsschutz und der Selbsttest vor der Kopplung.
+- `python3 scripts/tests/rfid_bridge.py` prüft RC522-Frames und den lokalen
+  WebSocket-Weg ohne Hardware/DB; benötigt das Python-Paket `websockets` und
+  Berechtigung zum Öffnen eines lokalen Ports.
+- `bash scripts/tests/rc522_berechtigung.sh` ausschließlich im wegwerfbaren
+  Debian-Container als root ausführen: prüft echten Gerätezugriff als Dienst-
+  benutzer vor/nach SPI-Gruppenvergabe, Wiederholung und System ohne `spi`.
+- Am RC522 zusätzlich: Pinplan stromlos umsetzen, SPI-Neustart/Wiederanlauf,
+  echter Scan mit führenden Nullen/langer UID, gehaltene Karte nur einmal,
+  Entfernen/Neuauflegen sowie Neustart nach falsch angeschlossenem Leser.
+- Den gemeinsamen Einstieg zusätzlich auf einem frischen Testgerät/VM mit systemd
+  ausführen, koppeln und Bildausgabe, Touch sowie echte Scans prüfen.
+
 - Debian-12-Container mit systemd starten, die vier Skripte der Reihe nach
   laufen lassen, jedes ein zweites Mal (Idempotenz)
 - `selbsttest.sh --ohne-scan` – der Rückgabewert muss zum Ergebnis passen

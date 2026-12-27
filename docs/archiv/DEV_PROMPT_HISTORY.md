@@ -18,6 +18,1105 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-12-27-01 pc-und-github-stand-zusammengefuehrt
+
+### ANLASS
+Ansage von Manuel: beide Hälften wieder zu einem Stand bringen; ausdrücklich
+nirgends produktiv im Einsatz. Seit P-2026-09-06-03 waren 30 Patches nur am PC
+(06./07.09.2026) und 28 nur auf GitHub (29.09. bis 09.10.2026) entstanden.
+### EINGELESEN
+CLAUDE/CHATSTART, Arbeitsregeln, beide Snapshots, beide Fassungen aller neun
+Dateien, die auf beiden Seiten geändert wurden, `core/TerminalZeit.php`,
+`core/Meldung.php`, `scripts/tests/`, `scripts/dev/`.
+### DATEIEN
+Zusammenführung per `git merge`; von Hand: `docs/STATUS_SNAPSHOT.md`, dieser
+Verlauf, `docs/fachregeln/terminal_und_offline.md`,
+`public/js/terminal-autologout.js`, `views/report/monatsuebersicht.php`,
+`views/terminal/_layout_top.php`, `scripts/tests/terminal_uhr.js`,
+`scripts/tests/terminal_buchung.py`.
+### AKZEPTANZKRITERIUM
+Ein Stand enthält alle Patches beider Seiten, das Fachlogik-Prüfskript vom PC
+und die Integrationstests von GitHub laufen darauf fehlerfrei.
+### DONE
+- Terminaluhr: Zeitquelle von GitHub (Backendzeit), Schreibweise vom PC
+  (`TT.MM.JJJJ`). Fachregel entsprechend zusammengesetzt.
+- Monatsübersicht: Farblegende vom PC und Scrollhinweis von GitHub; die
+  Tabelle steht in genau einem Scrollbereich.
+- Von Git nicht gemeldet: Die servergeschriebene Startanzeige der Uhr
+  (P-2026-09-06-05) nahm `date()`, also die Geräteuhr – jetzt `TerminalZeit`.
+- Zwei Tests von GitHub kannten die PC-Fassung nicht: das Datumsformat der Uhr
+  und die Typzelle der Tagesansicht, die jetzt einen Hinweis tragen kann.
+- Snapshot: Der Kopf mit dem Projektstatus („Es gibt keinen Produktivbetrieb")
+  war am PC mit P-2026-09-06-13 versehentlich verloren gegangen und ist zurück.
+### TEST
+`php -l` über alle PHP-Dateien; Prüfumgebung mit Neuinstallation aus dem
+Schema, Fachlogik 82 von 82; `terminal_buchung.py`, `wartung_integration.py`,
+`terminal_installer.py`, `rfid_bridge.py`, `terminal_uhr.js`,
+`terminal_zeit.php`, `wartung_plattform.php` erfolgreich; Kernseiten HTTP 200,
+Serverlogs ohne PHP-Meldung; Monatstabelle identisch zum PC-Stand.
+### NICHT ERREICHT
+Nicht erneut geprüft: Windows/XAMPP und die Containertests
+(`backend_installationspfad.sh`, `rc522_berechtigung.sh`) sowie echte Geräte.
+Nicht gepusht.
+### NEXT
+Wartungsseite an Titel und Meldungsseiten angleichen; übrige Geräteuhr-Stellen
+in `views/terminal/start.php`.
+
+## P-2026-10-09-03 urlaubseintrag-vor-antragsliste
+
+### EINGELESEN
+Benutzerauftrag: im Backend zuerst bequem Urlaub für Mitarbeiter eintragen,
+vor der Liste der Mitarbeiterurlaube; CLAUDE/CHATSTART, Arbeitsregeln,
+Snapshot, Urlaubsfachregeln, Wartungscheckliste, Urlaubsverwaltungs-Template
+und Controller, History-/Git-Duplicate-Check.
+### DATEIEN
+views/urlaub/verwaltung.php, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+In der Backend-Urlaubsverwaltung steht „Urlaub direkt eintragen“ direkt unter Überschrift und Meldungen vor Filtern und Mitarbeiterurlauben, sodass auch bei langer Liste zuerst Urlaub eingetragen werden kann.
+### DONE
+Vorhandenen Formularblock unverändert von unterhalb der Antragsliste nach
+oben verschoben. Mitarbeiterauswahl samt Filter-Vorauswahl, Von/Bis, sonstiger
+Grund, Pflichtbegründung, Bestätigung, CSRF-Schutz und gespeicherte Filter
+bleiben erhalten; Berechtigungen, Controller, Speicherung und Salden unverändert.
+Kein weiterer Umbau und keine neuen Abhängigkeiten.
+### TEST
+php -l und git diff --check erfolgreich. Alte und neue Originalvorlage mit
+Original-Header/Footer und synthetischer Chef-Anmeldung ohne Datenbank oder
+Projektkonfiguration gerendert: 30 Anträge, gefilterter Mitarbeiter und leere
+Liste, jeweils ohne PHP-Warnungen/Deprecations. In allen drei Fällen stehen
+Eingabeformular und Speichern vor Filtern/Liste; gerenderter Formularinhalt
+einschließlich CSRF/Filterdaten und die restliche Seite sind bis auf Leerraum
+identisch. Die ergänzende PC-Browserprüfung konnte nicht ausgeführt werden:
+Browserinventar leer, in-app-Browser nicht verfügbar. Keine Testsuite für
+diese reine Verschiebung hinzugefügt; keine echten Mitarbeiterdaten benutzt.
+### NEXT
+Auf dem bereits freigegebenen main veröffentlichen und nach Geräteupdate
+die Urlaubsverwaltung am Benutzer-PC öffnen.
+
+## P-2026-10-09-02 backendzeit-nativ-geprueft
+
+### EINGELESEN
+Erfolgreicher nativer Windows-Lauf 37913941723 für 49bb694,
+Linux-Ergebnisse 20261009-endstand/alterstand und Wartung 20261009-final,
+Zeitabgleich-Spezifikation und Snapshot.
+### DATEIEN
+docs/spezifikation_terminal_zeitabgleich.md, docs/STATUS_SNAPSHOT.md,
+dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Die Dokumentation belegt den direkten Backendzeitbezug mit bestandenen Linux- und nativen Windows/XAMPP-Prüfungen und benennt die Grenzen beim ersten Update sowie beim Offline-Neustart.
+### DONE
+Native Abnahme erfolgreich, keine weitere Codeänderung nötig; Snapshot und
+Prüfbeleg aktualisiert. Beim ersten Rollout kann ein alter Terminaldienst mit
+über einer Stunde vorgehender lokaler Uhr gültige Updateaufträge noch als
+abgelaufen ablehnen; direkte Softwareübernahme oder lokale Uhrkorrektur ist
+in diesem Sonderfall nötig. Der neue Dienst prüft die Frist zentral.
+Keine Behauptung über den konkreten fehlenden Stempel oder eine bereits
+durchgeführte Geräteinstallation; Rohdaten bleiben unverändert.
+### TEST
+Windows Server 2022/XAMPP 8.2.12/PHP 8.2.12: 10 PHP-Zeit-, 9 Browser-Uhr-,
+20 portable und 22 native Wartungsprüfungen bestanden, inklusive Installation,
+eingeschränkter Apache-Identität, Kopplungsrechten, ZIP-/SQL-Backup und Restore,
+Update mit Migration/Apache-Neustart, Dateikonflikt und Wiederinstallation;
+keine PHP-Warnungen/Deprecations im Protokoll. Linux-Endstand: 32 Buchungs-
+und Wartungskanalprüfungen, 21 Fälle zur alten Fehlerreproduktion,
+17 PHP-Zeit-/9 Browser-Uhrprüfungen, 48 Wartungsfälle erfolgreich und alle
+eigenen Laborprozesse beendet. Dokumentationslinks und git diff --check geprüft.
+### NEXT
+Auf dem ausdrücklich freigegebenen main veröffentlichen; Benutzergeräte
+aktualisieren und Kommen/Gehen sowie den bisherigen Stempel gezielt prüfen.
+
+## P-2026-10-09-01 terminalzeit-direkt-vom-backend
+
+### EINGELESEN
+Benutzerauftrag: fehlender Kommen-Eintrag unter „Heutige Zeiten“, abweichende
+Terminaluhr und Datum/Uhrzeit direkt vom Backend holen; CLAUDE/CHATSTART,
+Arbeitsregeln, Snapshot, Zeit-/Terminal-Fachregeln, Controller/Services,
+Browseruhr, DB-/Kopplungs- und Wartungskanal; History-/Git-Duplicate-Check.
+### DATEIEN
+core/TerminalZeit.php, controller/TerminalController.php,
+services/ZeitService.php, services/AuftragszeitService.php,
+services/WartungKanal.php, public/terminal.php,
+public/js/terminal-autologout.js, views/terminal/_autologout.php, .gitignore,
+scripts/tests/terminal_zeit.php, scripts/tests/terminal_uhr.js,
+scripts/tests/terminal_buchung.py, scripts/tests/terminal_zeit_vorladung.c,
+scripts/tests/wartung_windows.ps1, .github/workflows/windows-wartung.yml,
+docs/spezifikation_terminal_zeitabgleich.md,
+docs/fachregeln/terminal_und_offline.md, docs/wartung_betrieb.md,
+docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Bei zwei Tagen falscher lokaler Terminalzeit verwendet ein neues Kommen automatisch das Backenddatum, erscheint unter „Heutige Zeiten“ und bleibt während einer Netzunterbrechung mit korrekter Nachtragung nutzbar, ohne alte Buchungen zu verändern.
+### DONE
+Die bisherige Anzeige verwendete die Browseruhr, Buchungen und „heute“ die
+lokale PHP-Uhr; ein bestätigter Stempel konnte deshalb auf einem anderen Tag
+landen. TerminalZeit liest nun einmal je Anfrage die UTC-Epoche der zentralen
+DB über den vorhandenen Gerätezugang und stellt sie in der Anwendungszeitzone
+dar. Datumsauswahl, Anwesenheit, Kommen/Gehen und Auftragszeiten verwenden
+dieselbe Quelle; Backendaktionen und ausdrücklich übergebene Zeitstempel
+bleiben unverändert. Die sekündliche Headeruhr aktualisiert ihre Referenz alle
+15 Sekunden über einen reinen Zeit-Endpoint; keine Buchung, Queue-Verarbeitung
+oder Benutzeraktivität. Auto-Logout verwendet eine monotone Dauer und springt
+bei lokaler Uhrkorrektur nicht. Auch signierte Wartungsfristen werden zentral
+erzeugt und geprüft, ohne Signatur-/Identitäts-/Ablaufprüfung abzuschwächen.
+Während desselben Linux-Systemstarts läuft der letzte Abgleich bei Netzausfall
+monoton weiter; Cache ist an Backend/Terminal und Systemstart gebunden, atomar
+und ohne Zugangsdaten. Wartungspause und Dateisperre schützen Backups vor
+parallel laufenden Cache-Schreibvorgängen; Cachefehler beschädigen keine
+Buchungsantwort. Im eigenen Erstentwurf vorgesehene Systemuhr-/NTP-Eingriffe
+wurden vor Veröffentlichung gemäß Benutzerpräzisierung entfernt: keine neue
+Einrichtung, Systemrechte, Dienste oder Internetverbindung für den Zeitbezug.
+Grenze: Neustart ohne Backendkontakt fällt auf die lokale Uhr zurück;
+Ausschaltdauer kann ohne Zeitquelle nicht rekonstruiert werden. Alte falsch
+datierte Roh-/Queuebuchungen werden ausdrücklich nicht automatisch korrigiert;
+der konkrete Stempel am Benutzergerät wurde nicht ausgelesen.
+### TEST
+Privater PHP-8.5.11-/MariaDB-12.3.3-Aufbau mit synthetischen Daten und falscher
+Uhr ausschließlich im Terminal-PHP-Prozess: alter Stand 2bab763 bestätigt
+„Kommen gebucht“ bei zwei Tagen falschem Datum, aktuelle Backend-Tagesansicht
+bleibt leer (21 Prüfungen); Korrektur besteht 32 Prüfungen inklusive echter
+Kommen/Gehen-Formulare, „Heutige Zeiten“, reiner Uhrabfrage, Wartungspause,
+Offline-Kommen/Einmal-Nachtragung, unveränderter Rohdaten und gültiger/
+abgelaufener signierter Aufträge bei zwei Tagen vorgehender Agentuhr.
+Zusätzlich 17 PHP-Zeitprüfungen (Sommer-/Winterzeit, Cache-/Schreibfehler,
+Backend unverändert), 9 Browser-Uhr-/Auto-Logout-Prüfungen und 48 vollständige
+Backup-/Restore-/Updateprüfungen mit zwei Terminals, Linux-ZIP/tar und offenen
+Offline-Queues. 11 portable Wartungs-, 21 Installer- und 13 RFID-/WebSocket-
+Prüfungen ebenfalls erfolgreich. Eigene Laborprozesse beendet, keine
+PHP-Warnungen/Deprecations in HTTP-Protokollen; echte Systemuhr, Dienste,
+Personaldaten und lokale Projektkonfiguration unberührt. Syntaxprüfungen und
+git diff --check erfolgreich. Native Windows/XAMPP-Prüfung ist erweitert und
+steht nach Veröffentlichung noch aus; echte Leser-/Geräteabnahme ebenfalls.
+### NEXT
+Nativen Windows-Lauf prüfen, danach auf freigegebenem main veröffentlichen;
+am Benutzergerät aktualisieren, Kommen/Gehen prüfen und alten Stempel suchen.
+
+## P-2026-10-03-16 wartungsview-reparatur-nativ-geprueft
+
+### EINGELESEN
+Erfolgreiches natives Windows-Protokoll 37151164192 für d81ad27,
+Linux-Prüfergebnis 20261003-b, Windows-Spezifikation und Snapshot.
+### DATEIEN
+docs/spezifikation_wartung_windows.md, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Die Dokumentation belegt die automatische Wartungsview-Reparatur mit normalen Backendrechten unter Linux und Windows/XAMPP und benennt die noch offene Kopplung am Benutzergerät.
+### DONE
+Die Korrektur ist auf main veröffentlicht und auch auf nativem XAMPP geprüft;
+keine weitere Implementierungsänderung nach der Abnahme nötig. Die
+Geräteursache bleibt bis zur angefragten Definer-Ausgabe unbestätigt und
+die erneute Kopplung mit frischem Code steht am Benutzergerät aus.
+### TEST
+Windows Server 2022/XAMPP 8.2.12/PHP 8.2.12: 22 native und 20 portable
+Prüfungen erfolgreich, darunter Ersatz eines gültigen root-Definers ohne
+SUPER, Reparatur eines fehlenden/unberechtigten Definers mit gewöhnlichem
+Backendkonto, Bestandsschutz und Gerätetrennung nach erneuter Kopplung,
+Upload-Richtung sowie sämtliche bisherigen Backup-/Restore-/Updatefälle.
+Keine PHP-Warnungen/Deprecations im nativen Protokoll. Linux: 48 Integrations-
+und 11 portable Fälle erfolgreich; eigene Prozesse beendet, ausschließlich
+synthetische Daten. git diff --check und Dokumentationslinks geprüft.
+### NEXT
+Am Debian-Testbackend gegebenenfalls Migration 15 für importierte Views
+ausführen und Terminal mit neuem Code koppeln; Ausgabe und Gerätestand prüfen.
+
+## P-2026-10-03-15 wartungsviews-bei-terminal-kopplung-reparieren
+
+### EINGELESEN
+Benutzerprotokoll zur fehlgeschlagenen Kopplung und SHOW GRANTS, CHATSTART,
+Arbeitsregeln, Snapshot, Terminal-/Offline-Fachregeln, Kopplungs-/DB-Benutzer-
+Services, Wartungskanal, Schema und Migration 15, Betriebsanleitung und
+isolierte Linux-/Windows-Prüfung; History-/Git-Duplicate-Check und offizielle
+MariaDB-Dokumentation zu CREATE/ALTER VIEW und Definer-Rechten.
+### DATEIEN
+services/WartungKanal.php, services/TerminalDbBenutzerService.php,
+services/TerminalKopplungService.php, scripts/tests/wartung_integration.py,
+scripts/tests/wartung_windows.ps1, docs/wartung_betrieb.md,
+docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Nach einem Import mit fehlendem oder unberechtigtem Definer der vier Wartungsviews koppelt sich ein Terminal über das normale Formular ohne zusätzliche Einrichtung und bereits gekoppelte Terminals behalten ihren auf eigene Daten begrenzten Wartungszugang.
+### DONE
+Der eigene Wartungsentwurf übernahm alte View-Definer nach Datenbankimporten;
+GRANT UPDATE auf solche Views scheitert trotz ausreichender Backendrechte.
+Vor der Rechtevergabe werden die vier vorhandenen Views per CREATE OR REPLACE
+mit DEFINER=CURRENT_USER an den aktuellen Zugang und die aktuelle Datenbank
+gebunden. USER()-Gerätefilter, Richtung, CHECK OPTION und bestehende Grants
+bleiben erhalten. Keine Tabellen-/Spaltenänderung oder neue DB-Anmeldung.
+Ein gültiger root-Definer ist zulässig; ein abweichender Name allein beweist
+den Fehler nicht. Für weitere Ursachen ergänzt das Fehlerlog SQLSTATE,
+DB-Fehlernummer und Fehlerklasse ohne SQL-/Passworttext; unvollständige
+Terminalzugänge werden weiterhin entfernt. Die frühere Erfolgsmeldung
+bestätigte nur den eingelösten Code und heißt jetzt entsprechend.
+### TEST
+Fehler vor Änderung in privater MariaDB mit normalen Backendrechten
+reproduziert: fehlender Definer führt zu SQLSTATE 28000/1045, vorhandener
+Definer ohne Tabellenrechte zu HY000/1356; gültiger root-Definer funktioniert.
+Die Original-Rechtefunktion besteht nach Änderung alle drei Fälle.
+PHP 8.5.11/MariaDB 12.3.3: 48 Integrationsprüfungen erfolgreich, darunter
+Kopplungsformular beider Definer-Fehlerfälle, Idempotenz/Bestandsschutz,
+View-Isolation/Upload-Richtung, provozierter Rechtefehler 42000/1142 mit
+Zugangsbereinigung, vollständiges Backup/Update beider Terminals und Erhalt
+offener Offline-Buchungen; alle eigenen Prozesse beendet. Zusätzlich 11
+portable Prüfungen, Lint aller drei PHP-Services und des eingebetteten
+Windows-PHP-Probes, Python-Syntax und git diff --check erfolgreich; keine
+PHP-Warnungen/Deprecations in den Integrationslogs. Native XAMPP-Prüfung um
+fünf Definer-/Rechtefälle ergänzt, deren Ausführung folgt nach Veröffentlichung.
+Keine reale Entwicklungsdatenbank oder Benutzergeräte angefasst.
+### NEXT
+Native Windows-Prüfung kontrollieren, Definer-Ausgabe des Benutzergeräts
+auswerten und Kopplung mit neuem Code wiederholen; Reparatur eines alten
+Softwarestands über die bestehende Migration 15 ist dokumentiert.
+
+## P-2026-10-03-14 rc522-dienstbenutzer-in-system-spi-gruppe
+
+### EINGELESEN
+Benutzerprotokoll vom Raspberry-Pi-OS-Trixie-Gerät, CHATSTART, Arbeitsregeln,
+Snapshot, Terminal-Spezifikation, RC522-Anschlussplan, Installationsskript und
+Prüfskripte; Git-/History-Duplicate-Check zu SPI-Gruppen. Offizielle Raspberry-
+Pi-OS-udev-Regeln setzen spidev über 99-com.rules auf Gruppe spi.
+### DATEIEN
+scripts/terminal/install_peripherie.sh, scripts/tests/rc522_berechtigung.sh,
+docs/terminal/rc522_anschluss.md, docs/wartungscheckliste.md,
+docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Beim RC522-Setup kann der Dienstbenutzer rfidws ein Gerät mit Gruppe spi und Modus 0660 nach der automatischen Gruppenvergabe auch bei erneutem Installer-Aufruf lesen und schreiben.
+### DONE
+Der eigene RC522-Entwurf berücksichtigte nur zeiterfassung-spi; spätere
+Raspberry-Pi-OS-Regeln können diese Geräte wieder spi zuordnen. Die vorhandene
+Systemgruppe wird nun automatisch ergänzt, ohne bestehende Mitgliedschaften
+zu ersetzen; die bisherige Anschlussgruppe/udev-Regel bleibt für andere Systeme.
+Vorprüfung unter dem Dienstbenutzer und anschließender Dienstneustart übernehmen
+die neuen Gruppen ohne weiteren Rechnerneustart. Keine Änderung am Leserprotokoll.
+### TEST
+Bash-Syntax und git diff --check erfolgreich. Isolierter Debian-12-Container
+ohne Netzwerk: fehlende Berechtigung an synthetischem Zeichengerät reproduziert,
+Original-Gruppenvergabe aus dem Installer ausgeführt, Lesen/Schreiben als
+rfidws erfolgreich, Wiederholung erhält dialout, System ohne spi bleibt über
+zeiterfassung-spi funktionsfähig. Container automatisch entfernt. 21 Installer-
+und 13 RFID-/WebSocket-Prüfungen erfolgreich; Socket-Fall musste außerhalb der
+Netzwerksandbox wiederholt werden. Keine Benutzergruppen des Arbeitsplatz-
+rechners verändert; echter RC522-Scan bleibt am Benutzergerät zu prüfen.
+### NEXT
+Korrektur auf das Testterminal holen, Peripheriestufe mit gespeicherter
+Antwortdatei erneut starten und echte Karte am Terminal prüfen.
+
+## P-2026-10-03-13 windows-xampp-abnahme-dokumentiert
+
+### EINGELESEN
+Native Läufe 37148613374/37148692919, Linux-Prüfergebnis 20261003-d,
+Windows-Spezifikation, Installationsanleitung und Wartungsbetrieb.
+### DATEIEN
+docs/spezifikation_wartung_windows.md, docs/wartung_betrieb.md,
+docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Die Dokumentation nennt die tatsächlich bestandenen Windows-/Linux-Abläufe, erklärt den einfachen Wiederanlauf bei Dateisperren und grenzt die offene Geräteabnahme ab.
+### DONE
+Windows-Implementierung und native Abnahme abgeschlossen, vorübergehende
+Fehlerchronologie aus dem Snapshot entfernt. Keine zusätzliche Wartungs-
+Einrichtung, gleiches Backend-/Terminalpaket und bestehende Linux-Funktion
+erhalten. Veröffentlichung auf main ist durch den früheren Benutzerauftrag
+freigegeben; die Installation auf Benutzergeräten wurde nicht durchgeführt.
+### TEST
+Windows Server 2022/XAMPP 8.2.12/PHP 8.2.12: 17 native Ablauf- und 20 portable
+Prüfungen erfolgreich, einschließlich Abbruch vor SQL ohne Dauersperre und
+erneutem Update. Linux/PHP 8.5: 41 Integrations- und 11 portable Prüfungen,
+alle eigenen Testprozesse beendet. Lint aller geänderten PHP-Dateien,
+PowerShell-Syntaxprüfung aller neuen Skripte und git diff --check erfolgreich.
+Keine PHP-Warnungen/Deprecations im nativen Erfolgslog. Checkout-Laufzeit wird
+im veröffentlichten Workflow nochmals geprüft; physische Geräte und deren
+Neustart/LAN/Leser sind keine bereits bestätigte Abnahme.
+### NEXT
+Veröffentlichten Windows-Workflow kontrollieren; Benutzergerät gemäß Anleitung
+installieren und echte Windows-/Linux-Terminalkopplung am Gerät abnehmen.
+
+## P-2026-10-03-12 windows-test-ohne-veraltete-node-laufzeit
+
+### EINGELESEN
+Erfolgreicher nativer Lauf 37148692919, seine Checkout-Warnung und offizielle
+actions/checkout-Dokumentation zur Node-24-Version.
+### DATEIEN
+.github/workflows/windows-wartung.yml, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Der native Windows-Test lädt das Repository ohne Warnung zur veralteten Node-20-Laufzeit.
+### DONE
+Die neu eingeführte Abnahme verwendete noch Checkout v4; auf v5 mit Node 24
+umgestellt, eingeschränkte Leserechte und persist-credentials=false erhalten.
+### TEST
+Vorheriger nativer Lauf: alle 17 Ablauf- und 20 portablen Windows-Prüfungen
+erfolgreich, zusätzlich 41 Linux-Integrationsprüfungen und 11 portable Fälle;
+der Workflow wird nach Veröffentlichung mit v5 nochmals ausgeführt.
+### NEXT
+Prüfergebnis dokumentieren und veröffentlichten Workflow kontrollieren.
+
+## P-2026-10-03-11 windows-dateikonflikt-ohne-dauersperre
+
+### EINGELESEN
+Vorbereitungs-/Abbruchablauf, Windows-Dateiprüfung und native Update-Abnahme.
+### DATEIEN
+services/WartungDienst.php, scripts/tests/wartung_windows.ps1,
+docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Eine vor dem Windows-Update geöffnete Datei verhindert SQL-Änderungen, gibt Buchungen wieder frei und erlaubt nach dem Schließen einen erneuten Updateversuch.
+### DONE
+Der eigene Entwurf prüfte Sperren erst nach dem dauerhaften Installationsriegel;
+die zusätzliche Prüfung in der Vorbereitung behandelt vorhandene Konflikte
+vor Änderungsbeginn. Späte Konflikte halten weiterhin die vorsichtige Sperre.
+Native Abnahme hält eine Datei lesbar, aber ohne Austauschfreigabe offen,
+prüft Abbruch ohne SQL/Sperre und wiederholt danach dasselbe Update.
+### TEST
+PHP-Lint und PowerShell-Syntaxprüfung erfolgreich; native Fehlerfall-/Erfolgs-
+Abnahme und Linux-Integrationsprüfung folgen.
+### NEXT
+Abbruch/Wiederanlauf und vollständiges Update auf beiden Plattformen prüfen.
+
+## P-2026-10-03-10 windows-cli-trennt-skriptargumente
+
+### EINGELESEN
+Nativer Lauf 37148441482, PHP-CLI-Argumente und Konfigurationsaufgabe.
+### DATEIEN
+services/WartungPlattform.php, scripts/windows/installieren.ps1,
+docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Die per require gestartete Konfigurationsaufgabe erhält --windows-json als Skriptargument und liefert ihre JSON-Antwort.
+### DONE
+Beim neuen -r-Start fehlte der Optionentrenner; PHP behandelte --windows-json
+als eigene unbekannte Option. Beide Windows-Startwege verwenden nun --.
+### TEST
+Fehler und korrekte argv-Übergabe lokal mit PHP nachgewiesen; PHP-Lint und
+PowerShell-Syntaxprüfung erfolgreich. Native Wiederholung folgt.
+### NEXT
+Konfigurationsstart und vollständiges Windows-Update nativ abnehmen.
+
+## P-2026-10-03-09 windows-updater-gibt-eigenen-quelltext-frei
+
+### EINGELESEN
+Nativer Windows-Lauf 37147938894, CLI-Start und PHP-8.2-Skriptausführung.
+### DATEIEN
+services/WartungPlattform.php, scripts/wartung_windows.php,
+scripts/windows/installieren.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Ein Windows-Update kann scripts/wartung.php und den dauerhaft laufenden Takt durch die neue Version ersetzen.
+### DONE
+Der native Test entdeckte die offene CLI-Hauptdatei beim Austausch des eigenen
+Updaters; Windows-Aufgaben und Wartungskinder laden den geschützten Skriptpfad
+jetzt per require, sodass der Quelldateizugriff vor der Ausführung endet.
+Base64 schützt die Pfadübergabe vor Zeichenproblemen; Linux behält seinen Start.
+### TEST
+PHP-Lint, portable Linux-Prüfung und PowerShell-Syntaxprüfung erfolgreich;
+vollständiger nativer Update-/Neustart-/Wiederinstallationslauf folgt.
+### NEXT
+Windows-Abnahme bis zum erfolgreichen Abschluss fortsetzen.
+
+## P-2026-10-03-08 windows-dateipruefung-fuer-austausch
+
+### EINGELESEN
+Wartungsstatus des nativen Laufs 37147545573 und Windows-Dateifreigaben.
+### DATEIEN
+scripts/windows/dateisperren.ps1, services/WartungPlattform.php,
+scripts/tests/wartung_windows.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Ein lesender Windows-Dateizugriff mit Delete-Freigabe blockiert die Updatevorprüfung nicht, ein exklusiver Zugriff wird weiterhin abgewiesen.
+### DONE
+Der eigene Entwurf prüfte unnötig exklusive ReadWrite-Freigabe; jetzt wird der
+für Ersetzen erforderliche DELETE-Zugriff mit allen Sharing-Flags geprüft.
+Strukturierte Antwort nennt beim Fehler den betroffenen Dateinamen; Teststatus
+wird ausdrücklich als UTF-8 gelesen. Native Positiv-/Negativfälle ergänzt.
+### TEST
+PHP-Lint und PowerShell-Syntax erfolgreich; vorheriger nativer Lauf scheiterte
+an der Datei-Vorprüfung, Windows-Wiederholung folgt.
+### NEXT
+Vollständigen Windows-Updateablauf und Dateifreigaben nativ abnehmen.
+
+## P-2026-10-03-07 windows-abnahme-zeigt-wartungsfehler
+
+### EINGELESEN
+Nativer Windows-Lauf 37147256145 und Testdiagnose.
+### DATEIEN
+scripts/tests/wartung_windows.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Wenn die native Windows-Abnahme scheitert, zeigt ihr Testlog den öffentlichen Wartungsstatus zur gezielten Fehleranalyse.
+### DONE
+Testdiagnose ergänzt, ohne private Konfiguration oder DB-Dumps auszugeben.
+### TEST
+Native Installation, LocalService-Apache, Schutz privater Daten, 20 portable
+Windows-Prüfungen, Webaufruf, Backup, Datei-/SQL-Restore und Updateprüfung mit
+DB-Migration erfolgreich; Update selbst scheitert noch. Weiterer Lauf folgt.
+### NEXT
+Konkreten Updatefehler anhand des Status beheben.
+
+## P-2026-10-03-06 xampp-pfade-erhalten-apache-cachepraefix
+
+### EINGELESEN
+Nativer Windows-Lauf 37147086160 und Apache-SSL-Konfigurationsprüfung.
+### DATEIEN
+scripts/windows/installieren.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Die Umstellung von shmcb:/xampp/apache/logs auf absolute Pfade erhält den Anbieter shmcb: und ersetzt ausschließlich den Dateipfad.
+### DONE
+Im eigenen Pfadregex wurde das b: aus shmcb: irrtümlich als Laufwerk erkannt;
+ein Laufwerkspräfix darf jetzt nicht Teil eines vorangehenden Wortes sein.
+### TEST
+Native Apache-Syntaxprüfung zeigte den Fehler; synthetische Fälle für SSL-
+Cache-Präfix, echten Laufwerksbuchstaben und portable Pfade lokal geprüft.
+### NEXT
+Native Windows-Abnahme fortsetzen.
+
+## P-2026-10-03-05 windows-git-rechte-fuer-versteckte-dateien
+
+### EINGELESEN
+Nativer Lauf 37146953447 und rekursive NTFS-Rechtevergabe.
+### DATEIEN
+scripts/windows/installieren.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Die Rechtevergabe erfasst auch das von Git für Windows als versteckt markierte .git-Verzeichnis ohne Abbruch.
+### DONE
+Get-ChildItem verwendete bereits Force, Get-Item für die anschließende
+Rechtevergabe noch nicht; beide Zugriffe berücksichtigen nun versteckte Dateien.
+### TEST
+PowerShell-Syntaxprüfung erfolgreich; Fehler aus nativem Windows-Lauf reproduziert.
+### NEXT
+Native Installation bis zum vollständigen Wartungsablauf fortsetzen.
+
+## P-2026-10-03-04 xampp-erweiterungen-ohne-doppelstart
+
+### EINGELESEN
+Nativer Windows-Lauf 37146787095 und XAMPP-PHP-INI-Behandlung.
+### DATEIEN
+scripts/windows/installieren.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Bei bereits aktivem extension=php_openssl.dll aktiviert der Installer keinen zweiten OpenSSL-Eintrag und erhält einen eindeutigen Wartungspfad ohne PHP-Startwarnung.
+### DONE
+Berücksichtigt Erweiterungsnamen und DLL-Aliase vor dem Aktivieren; bei Bedarf
+wird nur die erste passende Kommentarzeile aktiviert. Pfadausgabe wird als
+einzelner vollständiger Windows-Statuspfad geprüft, statt Warnungstext zu verwenden.
+### TEST
+Native Diagnose zeigte doppelte OpenSSL-Aktivierung; PowerShell-Syntax und
+synthetische Alias-/Kommentarfälle lokal geprüft. Weiterer nativer Lauf folgt.
+### NEXT
+Windows-Installer und vollständigen Wartungsablauf weiter nativ prüfen.
+
+## P-2026-10-03-03 xampp-pfade-ohne-startlaufwerk
+
+### EINGELESEN
+Nativer GitHub-Windows-Lauf 37146600729, Installer und XAMPP-Download.
+### DATEIEN
+scripts/windows/installieren.ps1, docs/STATUS_SNAPSHOT.md, dieser Verlauf.
+### AKZEPTANZKRITERIUM
+Ein portables XAMPP unter C:\xampp startet PHP auch dann korrekt, wenn der Installer von Laufwerk D: aufgerufen wird.
+### DONE
+Erster nativer Lauf scheiterte an XAMPPs /xampp-Pfaden: PHP suchte Erweiterungen
+und browscap.ini auf dem Startlaufwerk D:. Installer setzt die mitgelieferten
+PHP-/Apache-/MariaDB-Pfade vor dem ersten PHP-Aufruf auf den erkannten absoluten
+XAMPP-Pfad und erhält die ursprünglichen Konfigurationsdateien als Sicherung.
+### TEST
+PowerShell-Syntaxprüfung erfolgreich; nativer Wiederholungslauf folgt.
+### NEXT
+Weitere native Windows-Prüfung bis Backup, Restore und Update fortsetzen.
+
+## P-2026-10-03-02 wartung-windows-xampp
+
+### EINGELESEN
+CHATSTART.md, Arbeitsregeln, Snapshot, Installationsanleitung, Wartungsbetrieb,
+Wartungscheckliste, sämtliche Wartungsdienste/CLI-Installer und Integrationstest;
+Git-Verlauf und Windows-Begriffe auf vorhandene Umsetzung geprüft.
+Benutzer beauftragt ausdrücklich Linux und Windows/XAMPP mit denselben
+Backup-/Updateknöpfen. Neue Plattform zuerst spezifiziert. Prozessaufrufe,
+Aufgabenidentitäten und Apache-Dienste gegen PHP-/Microsoft-/Apache-
+Primärdokumentation geprüft (Quellen in der Spezifikation).
+
+### DATEIEN
+- services/WartungPlattform.php, WartungArchiv.php, WartungDateien.php
+- services/WartungSystem.php, WartungPaket.php, WartungBackup.php, WartungDienst.php
+- scripts/backend_einrichten.php, wartung_konfig.php, wartung_windows.php
+- scripts/windows/installieren.ps1, installation_pruefen.php
+- scripts/windows/konfig_start.ps1, apache_neustart.ps1, dateisperren.ps1
+- scripts/tests/wartung_plattform.php, wartung_integration.py, wartung_windows.ps1
+- .github/workflows/windows-wartung.yml
+- docs/spezifikation_wartung_windows.md, installationsanleitung.md, wartung_betrieb.md
+- docs/STATUS_SNAPSHOT.md, docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Ein Windows/XAMPP-Backend wird einmalig per Installer vorbereitet und verwendet danach denselben Backup-/Updateablauf mit geschützten Sicherungen und Linux-Terminals, während der bestehende Linux-Ablauf erhalten bleibt.
+
+### DONE
+Plattformgrenzen für Prozesse/Pfade, Windows-Programmpfade und leere Eingabe,
+shellfreie Git-Umgebung und Größenprüfung umgesetzt. Windows sichert ZIP mit
+Pfadzuordnung/Integritätsprüfung, Linux behält tar; SQL, Migrationen, Signaturen
+und Terminaltransport bleiben gemeinsam. Windows-Namen, Streams und Kollisionen
+werden abgewiesen. Installer schützt NTFS-Code/private Daten, konfiguriert
+Apache als LocalService, SYSTEM-Wartung und separate LocalService-
+Konfigurationsauswertung mit JSON-Übergabe; kein Auswerten webbeschreibbaren
+PHP-Codes als SYSTEM. Neustart, Datei-Sperrprüfung, LAN-Firewallregeln und
+Wiederinstallation/CRLF-Behandlung ergänzt. Eigenes XAMPP auf NTFS, PHP ab 8.2,
+lokaler Standard-DB-Zugang und maschinenweit installiertes Git sind Voraussetzungen.
+
+### TEST
+Alle geänderten/neuen PHP-Dateien syntaktisch geprüft; PowerShell-Parser prüft
+Installer und Hilfsskripte. Elf portable Linux-Prüfungen bestanden; bestehende
+39 Integrationstests sowie ergänzte ZIP-Backend-/tar-Terminal-Sicherung und
+ZIP-Restore bestanden, Testprozesse beendet. Ausschließlich private MariaDB
+mit synthetischen Daten. Ein Versuch mit vorhandenem Wine/Windows-PHP konnte
+wegen fehlender kompatibler VC-Laufzeit nicht starten; temporäres Profil und
+Download entfernt, Wine nicht installiert/verändert. Native Windows-Abnahme
+ist als geschützter, wegwerfbarer GitHub-Windows-Runner vorbereitet; tatsächliches
+Ergebnis folgt gesondert. Windows/Linux mit echten Geräten noch nicht abgenommen.
+
+### NEXT
+Nativen Windows-Runner ausführen, gefundene Plattformfehler beheben und Ergebnis
+dokumentieren; anschließend Installation am Benutzergerät prüfen.
+
+## P-2026-10-03-01 backend-installation-aus-root
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Installationsanleitung,
+Backend-/Wartungsinstaller und WartungSystem/WartungDateien; Git-Verlauf zu
+runuser geprüft. Benutzerfoto zeigt Abbruch bei der Wartungsvorbereitung und
+root-Prompt im Home-Verzeichnis; der Installer berücksichtigte gesperrte
+Elternverzeichnisse bisher nicht.
+
+### DATEIEN
+- scripts/installieren.sh
+- scripts/backend_installationspfad.sh
+- scripts/tests/backend_installationspfad.sh
+- docs/installationsanleitung.md
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Eine Backend-Installation aus `/root/zeiterfassung` verschiebt den Programmordner ohne Rückfrage nach `/var/www/zeiterfassung`, erhält die lokale Konfiguration und überschreibt kein bereits vorhandenes Ziel.
+
+### DONE
+Vor der Datenbankeinrichtung prüft der Installer den Elternpfad tatsächlich als
+www-data und verschiebt bei fehlendem Zugriff das gesamte Repository; alle
+weiteren Schritte verwenden den neuen Pfad. Erreichbare Pfade bleiben erhalten,
+symbolische Startpfade werden aufgelöst. Kein Öffnen von /root und kein Lesen
+webbeschreibbarer PHP-Konfiguration als root für die Wartung. Wiederanlauf nach
+dem gemeldeten Abbruch verwendet die bereits angelegte Konfiguration/DB weiter.
+Der zuvor angelegte, abgebrochene Testcontainer wurde entfernt; anschließende
+Tests binden nur Testskripte ein und verwenden synthetische Konfiguration.
+
+### TEST
+Bash-Syntaxprüfung und git diff --check erfolgreich. Vier isolierte Prüfungen
+im vorhandenen Debian-Testimage: erreichbarer Pfad, reproduzierter gesperrter
+Elternpfad mit Konfigurations-/Rechteerhalt beim Umzug, Wiederanlauf und
+Konflikt ohne Überschreiben. Kein Zugriff auf die reale Entwicklungsdatenbank.
+Nicht geprüft: vollständige Debian-13-Paketinstallation und anschließend
+Apache/FPM/Systemd samt Datenbank am Benutzergerät; kein Gerätezugriff vorhanden.
+
+### NEXT
+Installer auf dem Debian-Testgerät erneut ausführen und Backend-Anmeldung sowie
+Backup prüfen; neue Git-Befehle anschließend im Zielordner ausführen.
+
+## P-2026-10-01-06 rc522-spi-und-anschlussanleitung
+
+### EINGELESEN
+Arbeitsregeln, Status-Snapshot, Fachregeln Terminal/Offline, Terminal-Spezifikation,
+RFID-Setup, sämtliche Dateien unter docs/terminal und zugehörige Installations-
+und Browserdateien; Git-Historie zu docs/terminal und History P-2026-08-09-21.
+Duplicate-Check: Die WebSocket-Bridge ist vorhanden, ihr Leseprogramm war seriell;
+diese Lücke war bereits im August dokumentiert, widersprüchliche Spezifikations-
+abschnitte behaupteten dennoch einen fertigen SPI-Leseweg. Benutzer beauftragt
+den direkten RC522-Weg und eine hardwareabhängige verbindliche Pinanleitung.
+Register, UID-Kaskaden und Pinbelegung gegen NXP-/Raspberry-Pi-Primärquellen geprüft;
+Quellen stehen in docs/terminal/rc522_anschluss.md.
+
+### DATEIEN
+- docs/terminal/rc522.py
+- docs/terminal/rfid_ws.py
+- docs/terminal/rc522_anschluss.md
+- docs/terminal/rfid-ws_rollout.md
+- scripts/terminal/installieren.sh
+- scripts/terminal/install_peripherie.sh
+- scripts/terminal/selbsttest.sh
+- scripts/terminal/terminal.conf.example
+- scripts/tests/rfid_bridge.py
+- scripts/tests/terminal_installer.py
+- docs/installationsanleitung.md
+- docs/rfid_reader_setup.md
+- docs/spezifikation_terminal_installation.md
+- docs/wartungscheckliste.md
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Bei Auswahl RC522 zeigt der Installer die passende Anschlussbelegung, richtet
+einen Leser mit überprüfbarem SPI-Zugriff und WebSocket-Ausgabe ein und meldet
+fehlende Hardware oder nötigen Neustart, während USB- und serielle Leser ihre
+bisherige Funktion behalten.
+
+### DONE
+Zielbild vor Implementierung spezifiziert. Direkter Linux-spidev-Leseweg ergänzt,
+ohne plattformspezifische GPIO-Bibliothek: RST fest auf 3,3 V, SoftReset über SPI,
+IRQ frei. Vollständige 4-/7-/10-Byte-UIDs mit BCC-/CRC-Prüfung, begrenzte Wartezeiten,
+keine Kennung bei Kollision/fehlerhaftem Frame. Nur UID lesen, keine Kartendaten ändern.
+RC522-Ausgabe als Hex mit führenden Nullen, Entprellung bis Karte entfernt wurde;
+serielle Zeilen behalten ihr Format. Vorhandenes WebSocket-Protokoll unverändert.
+Die Bridge öffnet zuerst den Leser und beendet sich bei Leseausfall, damit kein
+verwaister Thread einen scheinbar funktionierenden WebSocket zurücklässt.
+
+Installer-Auswahl RC522 mit Modell-/Pinanzeige sowie --anschluss zur Vorabansicht
+ohne root. Bekannte Pi-Modelle nutzen konkrete physische Pins, andere Platinen
+den Herstellerplan und einen schon eingerichteten Linux-SPI-Anschluss. Kein
+Versprechen universeller Hardware-/Betriebssystemunterstützung; ein PC ohne SPI
+benötigt passende Zusatzhardware, deren Firmware nicht hier erfunden wird.
+Bootaktivierung in eigenem [all]-Abschnitt, nötiger Neustart als Status 20;
+Wiederanlauf übernimmt die Auswahl. udev-Regel für den ausgewählten Anschluss,
+Leserprobe unter Dienstbenutzer und zusätzlicher WebSocket-Selbsttest. Hardware-
+wechsel zurück zu USB/kein RFID hält einen zuvor angelegten Bridge-Dienst an.
+
+Eigene Entwurfsfehler vor Abschluss korrigiert: Kiosk war schon vor dem SPI-
+Neustart aktiviert und hätte vor abgeschlossener Leserprüfung zur Kopplung
+auffordern können; beim Zwischenstand wird er jetzt deaktiviert. Ein unter
+[pi4]/[none] vorhandener SPI-Eintrag darf nicht als allgemeine Aktivierung gelten.
+Fehlerhafte/abgeschnittene Kaskaden dürfen keine verkürzte Mitarbeiterkennung liefern.
+
+### TEST
+21 isolierte Installer-/Selbsttestprüfungen bestanden, ergänzt um erkannte Pi-
+Modelle, konkrete Pins, SPI-Auswahl, Neustartstatus und Wiederanlauf ohne Download.
+13 RFID-Prüfungen bestanden: simulierte Register/FIFO, bekannte CRC-Prüfsumme,
+UID-Längen und führende Nullen, fehlerhafte BCC/CRC und Kaskaden, keine Karte,
+Kollision, fehlender/abgezogener Chip, begrenzter Timeout, Entprellung, serielle
+Teilzeilen und unverändertes Format; Bootkonfiguration idempotent und auf passende
+Hardware begrenzt. Echte lokale WebSocket-Verbindung mit synthetischem Leser:
+CONNECTED, UID-Übertragung, keine Wiederholung einer gehaltenen Karte, Verbindung
+schließt bei simuliertem Leserausfall. Lokaler Socket-Test benötigte Ausführung
+außerhalb der Socket-Sandbox und bestand; keine Hardware/DB verwendet.
+Python-Syntax, bash -n der geänderten Shellskripte und git diff --check bestanden.
+Keine PHP-/SQL-Änderung. Keine native Paketinstallation und kein echter RC522-Scan;
+Chip-/GPIO-/Kernel-/Antenne-Abnahme am Gerät bleibt ausdrücklich offen.
+
+### NEXT
+Veröffentlichten Installer auf Testhardware verwenden, stromlos gemäß Pinplan
+verkabeln, SPI-Neustart, realen Scan, Entfernen/Neuauflegen und Kopplung prüfen.
+Weitere konkrete Platinen benötigen verifizierte Hersteller-Pinprofile; vorhandene
+serielle/USB-Wege bleiben dafür verfügbar.
+
+
+## P-2026-10-01-05 gemeinsamer-terminal-installer
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Installationsanleitung,
+Terminal-Installationsspezifikation, Wartungscheckliste, vorhandene Terminal-
+Installationsskripte und Selbsttest. Git-Verlauf und gezielte History-Suche:
+Die Einzelstufen sind vorhanden, ein eigenständig herunterladbarer gemeinsamer
+Einstieg fehlt. Benutzerauftrag: ein Skript von Git holen und auf dem Terminal
+starten; Internet bei der Erstinstallation ist akzeptiert. Veröffentlichung
+im laufenden Auftrag bereits ausdrücklich freigegeben.
+
+### DATEIEN
+- scripts/terminal/installieren.sh
+- scripts/terminal/install_terminal.sh
+- scripts/terminal/install_kiosk.sh
+- scripts/terminal/install_peripherie.sh
+- scripts/terminal/selbsttest.sh
+- scripts/tests/terminal_installer.py
+- README.md
+- docs/installationsanleitung.md
+- docs/spezifikation_terminal_installation.md
+- docs/wartungscheckliste.md
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Auf einem frischen Terminal führt ein Aufruf nach der Hardwareauswahl bis zur
+Kopplungsseite, während ein fehlgeschlagener Teilschritt den Ablauf mit Fehlerstatus
+stoppt und eine bestehende Installation unangetastet bleibt.
+
+### DONE
+Zielbild vor Implementierung ergänzt. Neuer Einzeldatei-Einstieg holt die
+bestehende Paketfamilienlogik und Git, klont `main` und führt Grundsystem,
+Kiosk, Peripherie und technische Vorprüfung aus; anschließend Kioskstart.
+Hardwareauswahl für USB-Tastaturleser, serielle Bridge oder kein RFID sowie
+Layout/Drehung; Standardlauf ohne Fragen, Korrektur über `--hardware`.
+Drehung wählt X11, serieller Leser aktiviert kein unnötiges SPI.
+Antworten atomar und root-exklusiv gespeichert; Shell-Eingaben validiert und
+mit printf %q geschrieben. Wiederanlauf nutzt vorhandenen Code, sperrt parallele
+Läufe und überschreibt weder gekoppelte Installationen noch fremde Zielordner.
+Kein Backend-Paketmirror, keine zusätzlichen Kopplungsparameter.
+
+Gefundene Fehler im bisherigen Ablauf: Alle drei Teilinstaller lieferten selbst
+bei fehlgeschlagenen Ergebnisprüfungen Status 0; sie liefern jetzt Status 1.
+Der Selbsttest unterschied nicht zwischen ungekoppeltem Neugerät und fertigem
+Terminal. `--vor-kopplung` erlaubt nur die erwarteten ausstehenden Schritte
+und behauptet ausdrücklich noch keine Einsatzbereitschaft. Normaler Selbsttest
+verlangt weiterhin Kopplung und laufenden Kiosk.
+Eigener Entwurfsfehler vor Abschluss korrigiert: Die zum Speichern der Antworten
+verwendete umask 077 darf nicht in die Systeminstallation weitergereicht werden;
+vor den Installationsstufen gilt wieder 022, im Test mitgeprüft.
+
+### TEST
+18 isolierte Python-/Bash-Prüfungen bestanden: Reihenfolge, sichere Antwortrechte,
+Abbruch jeder Phase, Download-/Git-Ausfall, Wiederanlauf ohne erneuten Download,
+Bestandsschutz einschließlich gekoppeltem Gerät und Symlink, Root-Prüfung,
+fehlende interaktive Eingabe, Hilfe/Fehleingaben, Kioskstartfehler,
+RC522-Abweisung, serielle Auswahl mit Drehung, Hardwarekorrektur ohne Dateiedit,
+Shellcode-Abweisung, Vor-Kopplungsmodus, normale Kopplungspflicht, DB-Fehler
+und Rückgabevertrag der bestehenden Teilinstaller.
+Tests verwenden ausschließlich temporäre Pfade und kontrollierte Attrappen
+für Downloads, Systemdienste, Paketstufen und DB-Antworten; keine echte DB gelesen.
+`bash -n` für alle fünf geänderten Shellskripte und `git diff --check` bestanden.
+Kein PHP geändert. Native Installationsprüfung hier nicht durchgeführt:
+Docker-Daemon für den aktuellen Benutzer nicht zugänglich (permission denied),
+kein angeschlossenes Terminal mit Grafik/Leser. Kein produktives System verändert.
+
+### NEXT
+Auf frischem Debian-/Raspberry-Pi-OS-Testgerät den veröffentlichten Downloadweg,
+Paketinstallation, Kopplung, Autostart nach Neustart, Bildschirm/Touch und echte
+Scans abnehmen. Direktes RC522/SPI bleibt ohne passenden Treiber offen.
+
+
+## P-2026-10-01-04 main-veroeffentlichung-dokumentiert
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot und aktuelle
+Git-Historie; ausdrücklicher Benutzerauftrag zur Veröffentlichung.
+
+### DATEIEN
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Die bisher lokal vorbereiteten Änderungen bis `785999b` sind zur Veröffentlichung
+auf `main` freigegeben, ohne die noch ausstehende Geräteabnahme als erledigt darzustellen.
+
+### DONE
+Veralteten Hinweis „Noch kein Push“ im aktuellen Snapshot durch die erteilte
+Veröffentlichungsfreigabe ersetzt; Programmcode bleibt unverändert.
+Zur Veröffentlichung gehören Backup/Updates, automatische Wartungseinrichtung,
+Bedienprüfung, Monatsansicht und sichtbarer Zugang zur Kurzarbeitsplanung.
+
+### TEST
+GitHub-`main` frisch abgerufen: unverändert bei `170c22b`, keine konkurrierenden
+Commits; lokale Historie lässt sich ohne Umschreiben vorziehen. Syntaxprüfung
+aller zur Veröffentlichung geänderten Dateien bestanden: 22 PHP-Dateien,
+drei Shellskripte, ein Python-Skript; `git diff --check` bestanden.
+Die Funktionsprüfungen und ihre Grenzen stehen in den jeweiligen Patch-Einträgen.
+
+### NEXT
+Erste Geräteinstallation und Abnahme wie im Snapshot beschrieben; die
+Bereitstellung der Terminal-Erstinstallation durch das Backend ist bisher
+ein besprochener Vorschlag, keine bereits implementierte Funktion.
+
+## P-2026-10-01-03 kurzarbeitsplanung-sichtbar-verlinkt
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Befund UX-07/B-108,
+Fachregeln Rollen/Rechte und Rechte-Prompt; bestehende Navigation, Dashboard
+und Zugriffsschutz des KurzarbeitAdminController. Duplicate-Check in History
+und Git-Verlauf: bisher keine Verlinkung außerhalb des Kurzarbeitsmoduls.
+
+### DATEIEN
+- views/layout/header.php
+- views/dashboard/index.php
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Ein berechtigter Benutzer erreicht am PC über „Verwaltung → Kurzarbeit planen“
+oder die Startseite die vorhandene Planliste samt Formular, während ein
+unberechtigter Mitarbeiter weder den Einstieg noch Zugriff auf das Modul erhält.
+
+### DONE
+B-108 behoben: Kurzarbeitsplanung im Verwaltungsmenü und Admin-Schnellzugriff
+verlinkt, Verwaltung auf Liste und Formular als aktiv markiert; bei ausschließlich
+vorhandenem Kurzarbeitsrecht führt bereits der Verwaltungshauptlink zur Planung.
+Sichtbarkeit entspricht dem bestehenden Controller: Kurzarbeitsrecht oder
+Konfigurationsrecht einschließlich bisherigem Legacy-Adminzugang. Keine Rechte
+neu vergeben, keine Controller-, Formular-, Berechnungs- oder SQL-Änderung.
+PC-Priorität und entfernte Automatik als Benutzervorgaben im Snapshot festgehalten.
+
+### TEST
+PHP-Lint beider geänderten Views und `git diff --check` bestanden. Im Browser
+mit synthetischen Daten beide Einstiege als Chef bis zur Planliste geöffnet,
+Anlegeformular und Rückweg geprüft; aktive Verwaltung bestätigt. Startseite
+bei 1366 × 768 und 1920 × 1080 geprüft, neuer Zugang sichtbar und kein
+seitlicher Seitenüberlauf. Separates Testkonto ohne Rolle: mit ausschließlich
+Kurzarbeitsrecht sichtbarer Schnellzugriff und funktionierender Verwaltungslink;
+mit ausschließlich Konfigurationsrecht ebenfalls Zugang über die Startseite.
+Normaler Mitarbeiter sieht keinen Kurzarbeitslink; Direktaufruf bleibt HTTP 403.
+Temporäre Einzelrechte des künstlichen Testkontos anschließend entfernt.
+Keine PHP-Warnungen, Deprecations oder Fatal Errors im HTTP-Testlog.
+Die vorhandenen Speicher- und Berechnungsabläufe wurden nicht verändert und
+für diesen Navigationspatch nicht erneut vollständig abgenommen.
+
+### NEXT
+Weitere Vereinfachung der PC-Verwaltung gemäß T-174; im Kurzarbeitsmodul steht
+noch der veraltete Hinweis, Tages-Overrides würden erst folgen, obwohl diese
+bereits vorhanden sind. Kein Push und keine Installation auf Geräten.
+
+## P-2026-10-01-02 monatsuebersicht-mobil-scrollbar
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Bedienprüfung B-107,
+Fachregeln Auswertung/PDF, Wartungscheckliste und bestehende Monatsansicht;
+Duplicate-Check in History und Git-Verlauf einschließlich `git log -S'table-wrap'`.
+
+### DATEIEN
+- views/report/monatsuebersicht.php
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Bei einer Handybreite von 390 Pixeln bleibt die Monatsübersicht innerhalb der
+Seitenbreite und alle bisherigen Spalten, Werte, Filter, Bearbeitungslinks und
+Exportfunktionen sind über eine seitlich verschiebbare Tagestabelle erreichbar.
+
+### DONE
+Vorhandenen Tabellencontainer für die Tageswerte verwendet, mit kurzem Hinweis
+auf das seitliche Verschieben und beschriftetem, per Tastatur erreichbarem
+Bereich; Mitarbeiterauswahl passt sich der verfügbaren Breite an, Pfeilknöpfe
+bleiben bedienbar. Druckdarstellung erhält keinen begrenzenden Scrollbereich.
+PHP-Logik, Berechnungen, Rechte, Formulare und Exportziele unverändert.
+Keine Einrichtung nötig; B-107 bleibt für die Konfigurationstabelle offen.
+
+### TEST
+Isolierte MariaDB/PHP-Testumgebung mit synthetischen Daten: Vorher/nachher
+sämtliche Tabelleninhalte, Linkziele und Schaltflächen der Chef-Monatsübersicht
+verglichen, jeweils identisch. Bei 390 Pixeln vorher 831 Pixel Seitenbreite;
+danach kein seitlicher Seitenüberlauf bei 320, 390, 768 und 1280 Pixeln.
+Alle elf Chef-Spalten erhalten, Tab-Taste erreicht auch den rechten
+Bearbeitungslink und verschiebt nur den Tabellenbereich; Tagesbearbeitung mit
+korrektem Mitarbeiter und Datum geöffnet. Monatswechsel vor/zurück,
+Mitarbeiterwechsel und Mikro-Buchungsfilter durchgeklickt; PDF-Link übernimmt
+den Filter. PDF heruntergeladen und PDF-Kennung bestätigt, Sammel-ZIP enthält
+drei gültige PDF-Dateien und besteht Integritätsprüfung. Mitarbeiteranmeldung
+und Monatsansicht bei 390 Pixeln geprüft: zehn Spalten, eigener Report und
+PDF-Zugang, keine Verwaltungsaktionen. PHP-Lint und `git diff --check` sauber;
+keine PHP-Warnungen, Deprecations oder Fatal Errors im HTTP-Testlog.
+
+Ein erster Prüfansatz übersah die Mindestbreite der Mitarbeiterauswahl;
+diese wurde ebenfalls begrenzt, damit der Filter auf kleinen Geräten keinen
+eigenen Seitenüberlauf erzeugt. Ein unterbrochener Testserver und eine auf
+den alten Browsertab gebundene Messfunktion verursachten ungültige Messungen;
+nach Neustart und direkter Messung im aktuellen Tab korrekt geprüft.
+Echte Touchhardware und Browserdruck wurden nicht geprüft; PDF-Erzeugung
+bleibt unverändert und wurde wie oben getestet.
+
+### NEXT
+Konfigurationstabelle als verbleibenden Teil von B-107 separat angehen;
+B-108 und die weiteren Bedienvorschläge bleiben offen. Dieser Auftrag umfasst
+nur die Monatsübersicht. Kein Push und keine Installation auf Geräten.
+
+## P-2026-10-01-01 bedienbarkeitspruefung-dokumentiert
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, gezielte Fachregeln
+und Installations-/Administratorhandbücher; Navigation, Ansichten und
+zugehörige Controller/Services des aktuellen Stands 83290ab.
+Duplicate-Check im Git-Verlauf und gezielt auf bestehende Befunde/IDs.
+
+### DATEIEN
+- docs/bedienbarkeitspruefung.md
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Für die Hauptbereiche von Backend und Terminal liegt eine nachvollziehbare
+Bedienprüfung mit konkreten Beobachtungen, priorisierten Verbesserungsvorschlägen
+und ausdrücklich benannten Grenzen der tatsächlich durchgeführten Tests vor.
+
+### DONE
+Projektweite Bedienprüfung mit zwei Benutzerarten und künstlichen Daten
+dokumentiert; Stärken, zwölf Befundgruppen und Vorschläge für einzelne
+Folgepatches festgehalten. B-107 (mobile Tabellen) und B-108 (fehlender
+Menüweg zur Kurzarbeitsplanung) aufgenommen, weitere Vorschläge unter T-174
+verlinkt. Keine Programm-, Rechte- oder Berechnungsänderungen.
+
+### TEST
+Isolierte MariaDB und vier lokale PHP-Instanzen; keine echten Personendaten
+verwendet. Über 30 Backendansichten sowie Terminal/Erststart/Kopplung geöffnet.
+Als normaler Mitarbeiter und Chef angemeldet, ausgewählte Backendseiten bei
+390 Pixeln geprüft. Terminal online: RFID-Testcode → Kommen → erneute
+Anmeldung → Auftrag starten → erneute Anmeldung → Auftrag stoppen → erneute
+Anmeldung → Gehen; Rückmeldungen und Auftrag im Backend bestätigt.
+Urlaub: falscher Zeitraum abgewiesen und Eingaben erhalten, korrigierter
+Fünftagesantrag gespeichert und in der Genehmigungsansicht gefunden.
+Genehmigung am Bestätigungsdialog wegen Browsersteuerungsstörung nicht
+abgeschlossen. Terminal-Urlaubsassistent bis zum dritten Schritt angesehen,
+ohne zusätzlichen Antrag. Keine PHP-Warnungen, Deprecations oder Fatal Errors
+in den HTTP-Testlogs gefunden. Nur Markdown geändert; PHP-Lint oder erneuter
+Wartungsintegrationstest wären dafür nicht aussagekräftig.
+
+Prüfannahmen korrigiert: Die gültige Urlaubsvorschau funktioniert nach ihrer
+verzögerten Navigation; sie wurde nicht als defekt eingestuft. Neue Mitarbeiter
+bekommen nicht alle Rechtefelder gleichzeitig angezeigt. Ein Direktaufruf
+der Auftragsdetails mit falschem Parameter war ein Prüffehler; der tatsächliche
+Link mit Auftragscode funktionierte. Fehlender Wartungsdienst im absichtlich
+unvollständigen Prüflabor ist kein neuer Produktfehler. Eine angeforderte
+kleinere Terminalauflösung wurde im Browser nicht angewendet; bewertet wurde
+nur die tatsächlich beobachtete Auflösung von 1280 × 720.
+
+### NEXT
+B-107/B-108 und die weiteren dokumentierten Bedienhindernisse in getrennten
+Patches bearbeiten; fachliche Bedeutung der Statusaktionen vor Änderungen
+festlegen. Reale Leser-/Touchbedienung, Portal über HTTPS, native Wartungs-
+und Wiederherstellungsabnahme bleiben offen. Kein Push.
+
+## P-2026-09-30-02 wartung-ohne-zusaetzliche-einrichtung
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Wartungs- und
+Terminalinstallation, vorhandene Kopplung/DB-Rechte, bestehender Updater und
+Prüfskript; die vorherige Umsetzung verlangte noch manuelle Wartungseinrichtung.
+
+### DATEIEN
+- services/WartungSystem.php, WartungKanal.php, WartungAnzeige.php
+- services/WartungDateien.php, WartungDienst.php, WartungPaket.php,
+  WartungAuftrag.php, WartungSperre.php, TerminalDbBenutzerService.php
+- scripts/installieren.sh, scripts/backend_einrichten.php,
+  scripts/wartung/installieren.sh, scripts/wartung_einrichten.php,
+  scripts/wartung_konfig.php, scripts/wartung.php
+- scripts/terminal/install_terminal.sh, scripts/tests/wartung_integration.py
+- controller/WartungController.php, views/wartung/index.php,
+  views/wartung/status.php, public/css/wartung.css
+- sql/15_migration_wartung_kopplung.sql, sql/01_initial_schema.sql,
+  updates/migrationen.json
+- Entfernt: config/wartung.local.php.example und manuelle Systemd-Vorlagen
+- docs/installationsanleitung.md, docs/wartung_betrieb.md,
+  docs/spezifikation_wartung.md, docs/spezifikation_terminal_installation.md,
+  docs/STATUS_SNAPSHOT.md, docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Nach normaler Installation und gewöhnlicher Kopplung kann ein berechtigter
+Benutzer ohne zusätzliche Wartungseinstellungen Backend und zwei Terminals
+über die Oberfläche sichern und gemeinsam von main aktualisieren, wobei
+lokale Konfigurationen und offene Offline-Buchungen erhalten bleiben.
+
+### DONE
+Die normale Installation erzeugt Dienst, geschützte externe Ordner,
+Sicherungszugriff, Schlüssel und Versionsbeleg selbst; Migrationen 14/15 und
+vorhandene Terminalrechte werden automatisch vorbereitet. Die normale
+Terminal-Kopplung richtet zugleich den eigenen Wartungskanal ein. Pakete und
+Sicherungen laufen stückweise über die bestehende DB-Verbindung; keine SSH-
+Zugänge oder zusätzliche Geräteliste. Gerätebezogene Views, signierte Aufträge,
+festgehaltene Serveridentität und dauerhafte Ausführungsbelege begrenzen den
+Kanal und verhindern die Wiederholung begonnener Aktionen.
+
+Wenige Knöpfe, verständlicher Fortschritt und eingeklappte technische Details.
+Heartbeat vor Auftragsannahme, begrenzte Startfrist und verständliche
+Abbruchanzeige auch auf erreichbaren Terminals. Ein öffentliches origin wird
+direkt gelesen; die Updateprüfung wartet nicht auf eine Passwortabfrage.
+Anleitungen auf den automatischen Standardweg umgestellt.
+
+Gefundene Fehler im eigenen Entwurf: Unterschiedliche MariaDB-Standard-
+Kollationen verhinderten anfangs die Geräteabfrage; die vier Tabellen haben
+jetzt eine explizite passende Kollation. Privilegiertes Auswerten der für die
+Kopplung webschreibbaren PHP-Konfiguration vermieden: separater Prozess als
+Webbenutzer. Die erste Abbruchanzeige erreichte nur das Backend; ein signierter
+Abbruchauftrag informiert nun auch die erreichbaren Terminals. Ein späterer
+Testlauf änderte die Speicherreserve, während ein Testdienst noch die vorherige
+Konfiguration geladen hatte; der Testadapter startet ihn für diesen Fehlerfall
+jetzt kontrolliert neu. Keine entsprechende Änderung am echten Speichercheck.
+
+### TEST
+39 Integrationsprüfungen erfolgreich mit eigener MariaDB, synthetischen Daten,
+eigenem main, zwei Terminalkopien und echten HTTP-Kopplungs-/Wartungsformularen.
+Enthalten: frische DB-/Konfigurationsanlage, idempotenter Erststart, Migrationen
+14/15 jeweils zweimal, Zugriffstrennung und Signaturablehnung, Backup-/Update-
+Knöpfe, Datei-/SQL-Restore, Prüfsummenfehler, Queue-/Konfigurationserhalt,
+Dienststillstand/abgelaufener Auftrag, fehlendes Gerät, Speicherfehler und
+teilweise ausgeführte DDL mit erhaltener Sperre auf allen Geräten.
+
+PHP-Lint aller 16 geänderten/neuen PHP-Dateien, bash -n für drei Installer,
+Diff-Prüfung und Testlogs ohne PHP-Warnungen/Deprecations. Oberfläche im Browser
+und bei 390 Pixel Breite geprüft: 48 Pixel hohe Knöpfe, kein horizontaler
+Überlauf, verständliche Phasen. Alle Testprozesse beendet.
+
+Systemd wird im Labor durch lokale Taktprozesse, der echte Webserverneustart
+durch true ersetzt. Native Paketinstallation, privilegierte Systemd-Dateirechte,
+Apache/FPM, Hardware und Restore auf einem anderen Rechner wurden nicht als
+abgenommen ausgegeben. Ein vorhandener Stand ohne Agent braucht zuerst die
+normale Auslieferung dieses neuen Stands; die Webanwendung bekommt keine
+Berechtigung, sich selbst Systemrechte zu verschaffen. Kein Push.
+
+### NEXT
+Gemeinsamen Stand regulär auf Testgeräte ausliefern und dort native Installation,
+Dienst-/Webserverneustarts und Wiederherstellung abnehmen.
+
+## P-2026-09-30-01 backup-und-main-updates-verteilen
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Wartungsspezifikation,
+Terminal-/Offline-Dokumentation, Rechte-/CSRF-Einbindung, Bestandsmigrationen
+und vorhandener Kopplungs-Integrationstest; kein vorhandener Komplett-Updater.
+
+### DATEIEN
+- services/WartungDateien.php, WartungSperre.php, WartungBackup.php,
+  WartungPaket.php, WartungDienst.php, WartungAuftrag.php
+- scripts/wartung.php, scripts/wartung/zeiterfassung-wartung.service,
+  scripts/wartung/zeiterfassung-wartung.timer
+- scripts/tests/wartung_integration.py
+- controller/WartungController.php, views/wartung/index.php
+- core/Start.php, public/index.php, views/layout/header.php
+- config/wartung.local.php.example, .gitignore
+- sql/14_migration_wartungsrechte.sql, sql/01_initial_schema.sql,
+  updates/migrationen.json
+- docs/wartung_betrieb.md, docs/spezifikation_wartung.md,
+  docs/STATUS_SNAPSHOT.md, docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Ein berechtigter Benutzer kann main prüfen und nach vollständiger Sicherung
+Backend und zwei Terminals auf denselben Commit aktualisieren, wobei lokale
+Konfigurationen und offene Offline-Buchungen erhalten bleiben und Fehler
+keinen Gesamterfolg auslösen.
+
+### DONE
+Gemeinsamer Wartungsablauf als ein Funktionsbereich: eigenständiger Backupknopf,
+Commit-/DB-Prüfung, CLI-Auftragsdienst außerhalb der Webanfrage, vollständige
+Anwendungs-/SQL-/DB-Benutzersicherung, verifizierte SSH-Verteilung, zentrale
+und lokale Migrationen mit Nachbedingungen, Dateiprüfsummen, Konfigurations-
+und Queueschutz. Anfragensperren umfassen Web und Portal-CLI; nach begonnenen
+Installationsfehlern keine automatische Wiederholung oder Freigabe.
+Neue Rechte und CSRF schützen die Backendmaske. Externe Zustands-/Backupordner,
+Einrichtung, Versionsführung und manuelle Wiederherstellung sind dokumentiert.
+
+### TEST
+37 Integrationsprüfungen erfolgreich: eigene MariaDB, eigenes Git-main,
+echte lokale SSH-/SCP-Verbindungen und zwei Terminalkopien; vollständiges
+Update mit Haupt-/Offline-Migrationen, Neuinstallation und Migration 14 zweimal,
+Datei-/SQL-/Benutzer-Wiederherstellung, HTTP-Rechte/CSRF, unveränderte Geräte-
+konfigurationen und Queues, Dumpfehler, Speichermangel, unerreichbares Terminal,
+Prüfsummenfehler, externe Symlinks, lokale Codeänderungen, unbekannte SQL-
+Änderungen, alte Migrationsänderungen, Migrationsfehler nach DDL, 503 auf Backend
+und beiden Terminals sowie Schutz vor Wiederholung nach Fehlschlag.
+Zusatzprüfung: unvollständige Einrichtung sperrt ohne PHP-Warnung.
+PHP-Lint für alle 13 betroffenen PHP-Dateien einschließlich Vorlage erfolgreich;
+git diff --check sauber; HTTP-Logs ohne PHP-Warnungen/Deprecations/Fatalfehler.
+Alle eigenen Testprozesse beendet; ausschließlich synthetische Daten verwendet.
+
+### GRENZEN
+Webserverneustart im Integrationstest durch true ersetzt. Echte Apache-/FPM-
+Neustarts, Geräteinstallation und Wiederherstellung auf anderer Hardware sind
+nicht durchgeführt. Einmalige Einrichtung aller Geräte erforderlich; alte
+Terminals können den Dienst erst nach dieser Erstinstallation ausführen.
+Kein Push, kein PR und kein Rollout auf Benutzergeräte.
+
+### NEXT
+Nach gewünschter Veröffentlichung den zusammengeführten Ausgangsstand auf den
+Testgeräten einrichten und die dokumentierte Geräteabnahme durchführen.
+
+
+## P-2026-09-29-01 wartung-ablauf-festgelegt
+
+### EINGELESEN
+CLAUDE.md, CHATSTART.md, Arbeitsregeln, Status-Snapshot, Git-Verlauf,
+Terminal-/Offline- und Rechte-Regeln sowie der mit Manuel besprochene Plan.
+
+### DATEIEN
+- docs/spezifikation_wartung.md
+- docs/STATUS_SNAPSHOT.md
+- docs/archiv/DEV_PROMPT_HISTORY.md
+
+### AKZEPTANZKRITERIUM
+Die Spezifikation hält Backups vor Updates, ein gemeinsames Programmpaket
+für Backend und Terminals sowie `main` als bestätigte Updatequelle fest.
+
+### DONE
+Ablauf und Abnahme festgehalten; direkte Terminalverteilung über konfigurierte
+SSH-Verbindungen als schlanker Einrichtungsweg konkretisiert.
+
+### TEST
+Dokumentationslinks und Übereinstimmung mit dem Auftrag geprüft.
+
+### NEXT
+Sicherungsdienst und Wiederherstellungsprüfung umsetzen.
+
 ## P-2026-09-07-12 dashboard-meldet-offene-pausenentscheidungen-wirklich
 
 ### ANLASS

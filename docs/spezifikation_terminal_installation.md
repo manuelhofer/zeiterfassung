@@ -1,6 +1,6 @@
 # Spezifikation: Terminal-Installation per Skript
 
-*Version:* v3 (2026-08-09)
+*Version:* v4 (2026-10-01)
 *Status:* alle sechs Stufen gebaut; offen ist der Test auf einem Gerät mit
 Bildschirm und Peripherie. Stand und Einschränkungen je Stufe stehen im
 **Stufenplan (Abschnitt 11)**.
@@ -9,30 +9,67 @@ Bildschirm und Peripherie. Stand und Einschränkungen je Stufe stehen im
 
 ---
 
-## 1. Zielbild
+## 1. Zielbild und gemeinsamer Einstieg (P-2026-10-01-05)
 
-Ein frisch installiertes Linux-Gerät wird mit **vier Befehlen** zum
-einsatzfertigen Hallenterminal:
+Ziel: Auf einem frisch installierten, ausschließlich als Terminal bestimmten
+Linux-Gerät genügt ein von GitHub heruntergeladenes Skript
+`scripts/terminal/installieren.sh`; Internet ist bei der Erstinstallation nötig.
+Der Einstieg holt `main`, führt die vorhandenen Installationsstufen aus und
+startet nach einer technischen Prüfung den Kiosk zur gewöhnlichen Kopplung.
+USB-Tastaturleser, serielle Bridge, direkter RC522/SPI und kein RFID sind auswählbar;
+RC522 wurde in P-2026-10-01-06 ergänzt (Abschnitt 1b).
+Bildschirmdrehung wählt automatisch X11. Eine lokale Antwortdatei muss der
+Benutzer nicht bearbeiten. Bestehende konfigurierte Installationen werden
+abgewiesen; fehlgeschlagene Erstinstallationen können fortgesetzt werden.
 
-```bash
-sudo ./scripts/terminal/install_terminal.sh    # Grundsystem (Abschnitt 5a)
-sudo ./scripts/terminal/install_kiosk.sh       # Kiosk       (Abschnitt 7)
-sudo ./scripts/terminal/install_peripherie.sh  # Peripherie  (Abschnitt 6)
-sudo ./scripts/terminal/selbsttest.sh          # Selbsttest  (Abschnitt 8)
-```
+**Akzeptanzkriterium:** Auf einem frischen Terminal führt ein Aufruf nach der
+Hardwareauswahl bis zur Kopplungsseite, während ein fehlgeschlagener Teilschritt
+den Ablauf mit Fehlerstatus stoppt und eine bestehende Installation unangetastet bleibt.
 
-Getrennt statt in einem Skript, weil die vier Teile Unterschiedliches
-voraussetzen: Das Grundsystem lässt sich im Container prüfen, der Kiosk
-braucht einen Bildschirm, die Peripherie braucht angeschlossene Geräte, und
-der Selbsttest will einen Menschen, der einmal scannt. Wer nur den Kiosk neu
-aufsetzt, fährt nicht die ganze Installation noch einmal.
+Download und Bedienung: [Installationsanleitung, Abschnitt 7](installationsanleitung.md#7-terminal-installation-optional).
+Der gemeinsame Einstieg speichert die Hardwareauswahl root-exklusiv unter
+`/var/lib/zeiterfassung-terminal-installation/terminal.conf`. Er setzt ein
+laufendes systemd voraus, holt beim ersten Lauf Git und den `main`-Stand und
+verwendet bei einem Wiederanlauf die vorhandenen Dateien weiter. Kein `git pull`
+über eine vorhandene Installation. Ein laufender Installer sperrt weitere Aufrufe.
 
-Alle vier lesen dieselbe Antwortdatei (`terminal.conf`) und sind idempotent:
-Ein zweiter Lauf schadet nicht und repariert einen halbfertigen Stand.
+Die bestehenden vier Teilwerkzeuge bleiben für gezielte Arbeiten verfügbar:
+Grundsystem, Kiosk, Peripherie und Selbsttest. Die Installationsstufen liefern
+bei fehlgeschlagenen Ergebnisprüfungen jetzt einen Fehlerstatus. Der neue
+Selbsttestmodus `--vor-kopplung` erlaubt fehlende Kopplung und einen noch nicht
+gestarteten Kiosk, prüft aber weiterhin die lokale Offline-Datenbank und bei
+der seriellen Variante die laufende RFID-Bridge. Die Meldung nennt ausdrücklich
+die noch nötige Kopplung und Geräteprüfung. Erst danach startet der Installer
+den Kiosk-Dienst; echte Bildausgabe und Scans sind damit noch nicht bewiesen.
 
-Danach startet das Gerät von selbst in die Terminal-Oberfläche, der
-RFID-Leser funktioniert, der Barcode-Scanner liefert saubere Codes, und der
-Touchscreen ist bedienbar. Kein manuelles Nacharbeiten.
+Das Grundsystem installiert auch den lokalen Backup-/Updatedienst automatisch.
+Nach der gewöhnlichen Kopplung erhält das Terminal seine Wartungsaufträge und
+Programmpakete über den bestehenden DB-Zugang vom Backend. Keine zusätzliche
+Wartungsdatei, SSH-Einrichtung oder zweite Kopplung; lokale Offline-Daten werden
+vor jedem Update gesichert. Betrieb und Wiederherstellung stehen in
+[wartung_betrieb.md](wartung_betrieb.md).
+
+Ziel der Geräteabnahme: Das Gerät startet von selbst in die Terminal-Oberfläche,
+RFID- und Barcode-Leser liefern korrekte Codes und der Touchscreen ist bedienbar.
+Diese Hardwareprüfung steht für den gemeinsamen Einstieg noch aus.
+
+## 1b. Direkter RC522 am Linux-SPI (P-2026-10-01-06)
+
+Ziel: Die vorhandene lokale WebSocket-Bridge erhält einen direkten RC522-Leser
+über Linux `spidev`, ohne Abhängigkeit von einem bestimmten GPIO-Python-Paket.
+Die Installation bietet RC522 an, erkennt bekannte Raspberry-Pi-Platinen und
+zeigt vor der Einrichtung die verbindliche Pinbelegung samt 3,3-V-Hinweis.
+RST wird fest auf 3,3 V gelegt, Reset erfolgt per SPI; IRQ bleibt unbeschaltet.
+Andere Linux-Geräte können einen bereits eingerichteten SPI-Anschluss nutzen,
+benötigen aber die Pinzuordnung ihres Herstellers; ohne SPI ist ein geeigneter
+Adapter nötig. Unbekannte Pinnummern werden niemals erfunden.
+SPI-Aktivierung mit notwendigem Neustart wird als Zwischenstand behandelt;
+der erneute Installer-Aufruf übernimmt die gespeicherte Auswahl.
+
+**Akzeptanzkriterium:** Bei Auswahl RC522 zeigt der Installer die passende
+Anschlussbelegung, richtet einen Leser mit überprüfbarem SPI-Zugriff und
+WebSocket-Ausgabe ein und meldet fehlende Hardware oder nötigen Neustart,
+während USB- und serielle Leser ihre bisherige Funktion behalten.
 
 ## 2. Aufteilung: Skript und Kopplung
 
@@ -544,11 +581,13 @@ Braucht keine Treiber; der Leser tippt wie eine Tastatur. Das Skript setzt
 einen Scan-Test an.
 
 ### 6.2 RFID – RC522 über SPI
-SPI aktivieren (Boot-Konfiguration, danach Neustart), Python-Abhängigkeiten
-installieren, `docs/terminal/rfid_ws.py` und `rfid-ws.service` einrichten,
-`rfid_ws.enabled = true` in `config/geraet.local.php` setzen. Die Anleitung dazu liegt bereits in
-`docs/terminal/rfid-ws_rollout.md` – das Skript automatisiert genau diese
-Schritte.
+
+`RFID_VARIANTE="rc522"`, `RFID_GERAET="/dev/spidev0.0"`; der gemeinsame Installer
+fragt keine Dateiedits ab. Die Bridge erhält den direkten Leseweg `rc522.py`
+und die Python-Abhängigkeit `spidev`. Exakte Verdrahtung, Plattformgrenzen,
+UID-Format und Prüfumfang: [RC522-Anschlussplan](terminal/rc522_anschluss.md).
+Ein nötiger SPI-Neustart liefert Status 20 statt Erfolg, hält den Kiosk zurück
+und wird durch erneuten Aufruf mit gespeicherter Auswahl fortgesetzt.
 
 ### 6.3 Barcode-Scanner – der unterschätzte Teil
 Der Scanner braucht **keine Treiber**, er tippt wie eine Tastatur. Genau darin
