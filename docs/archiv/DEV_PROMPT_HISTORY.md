@@ -18,6 +18,30 @@ legacy_zip_naming:
 
 # Verlauf (LOG/ARCHIV)
 
+## P-2026-12-27-03 terminalmaske-nimmt-ueberall-die-backendzeit
+
+### EINGELESEN
+P-2026-10-09-01, `core/TerminalZeit.php`, `views/terminal/`.
+### DATEIEN
+views/terminal/start.php, views/terminal/_urlaub_antraege_liste.php, dieser
+Verlauf.
+### AKZEPTANZKRITERIUM
+Geht die Geräteuhr falsch, erscheint die Auswahl „Nachtschicht" trotzdem nach
+der Backendzeit ab 18:00 Uhr.
+### DONE
+P-2026-10-09-01 hatte Buchungen und Controller umgestellt, sechs Stellen in den
+Masken aber nicht: die Nachtschicht-Auswahl (online und offline), die
+Datumsvorgabe im Urlaubsantrag, das Urlaubsjahr, die Vorgabe der
+Arbeitszeitübersicht und die Jahresgrenze der Antragsliste.
+Bewusst unverändert: Leerlaufzeit und Debugzeilen. Sie vergleichen nur
+Zeitpunkte desselben Geräts miteinander.
+### TEST
+`php -l`, `terminal_buchung.py` (Gerät geht zwei Tage falsch), Startseite des
+Terminals online und offline ohne PHP-Meldung. Die Uhrzeitgrenze selbst wurde
+nicht mit verstellter Uhr durchgeklickt.
+### NEXT
+Abnahme am Gerät, siehe Snapshot.
+
 ## P-2026-12-27-02 wartungsseite-mit-titel-und-fehlerseite
 
 ### EINGELESEN

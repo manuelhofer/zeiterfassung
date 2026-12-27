@@ -97,7 +97,7 @@ $datumAusFormular = static function (string $datumWert): array {
         }
     }
 
-    $heute = new DateTimeImmutable('today');
+    $heute = TerminalZeit::heute();
     return [
         'tag'   => (int)$heute->format('d'),
         'monat' => (int)$heute->format('m'),
@@ -110,7 +110,7 @@ $bisDatumTeile = $datumAusFormular((string)($urlaubFormular['bis_datum'] ?? ''))
 
 $urlaubSaldo = (isset($urlaubSaldo) && is_array($urlaubSaldo)) ? $urlaubSaldo : null;
 $urlaubSaldoFehler = (isset($urlaubSaldoFehler) && is_string($urlaubSaldoFehler) && $urlaubSaldoFehler !== '') ? $urlaubSaldoFehler : null;
-$urlaubJahr = isset($urlaubJahr) ? (int)$urlaubJahr : (int)(new DateTimeImmutable('now'))->format('Y');
+$urlaubJahr = isset($urlaubJahr) ? (int)$urlaubJahr : (int)TerminalZeit::jetzt()->format('Y');
 $urlaubVorschau = (isset($urlaubVorschau) && is_array($urlaubVorschau)) ? $urlaubVorschau : null;
 
 $stundenkontoSaldo = (isset($stundenkontoSaldo) && is_array($stundenkontoSaldo)) ? $stundenkontoSaldo : null;
@@ -634,7 +634,7 @@ require __DIR__ . '/_layout_top.php';
 
                     $nachtshiftOption = false;
                     try {
-                        $nowTime = (new DateTimeImmutable('now'))->format('H:i:s');
+                        $nowTime = TerminalZeit::jetzt()->format('H:i:s');
                         $nachtshiftOption = ($nowTime >= '18:00:00');
                     } catch (Throwable $e) {
                         $nachtshiftOption = false;
@@ -763,7 +763,7 @@ require __DIR__ . '/_layout_top.php';
             <div class="status-box">
                 <div class="status-title"><span>Arbeitszeit-Übersicht</span></div>
                 <?php
-                    $jetzt = new DateTimeImmutable('now');
+                    $jetzt = TerminalZeit::jetzt();
                     $aktuellesJahr = (int)$jetzt->format('Y');
                     $auswahlJahr = (int)($monatsStatus['jahr'] ?? $aktuellesJahr);
                     $auswahlMonat = (int)($monatsStatus['monat'] ?? (int)$jetzt->format('n'));
@@ -1852,7 +1852,7 @@ require __DIR__ . '/_layout_top.php';
                         <?php
                             $nachtshiftOption = false;
                             try {
-                                $nowTime = (new DateTimeImmutable('now'))->format('H:i:s');
+                                $nowTime = TerminalZeit::jetzt()->format('H:i:s');
                                 $nachtshiftOption = ($nowTime >= '18:00:00');
                             } catch (Throwable $e) {
                                 $nachtshiftOption = false;

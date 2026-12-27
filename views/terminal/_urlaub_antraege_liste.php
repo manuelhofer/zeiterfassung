@@ -33,7 +33,7 @@ $urlaubListeTitel = (isset($urlaubListeTitel) && is_string($urlaubListeTitel) &&
 // Terminal-UX: Vorjahres-Anträge mit Status "genehmigt" sind in der Regel nicht mehr relevant.
 // Diese werden daher aus der Terminal-Liste ausgeblendet.
 $tz = new DateTimeZone('Europe/Berlin');
-$jetzt = new DateTimeImmutable('now', $tz);
+$jetzt = TerminalZeit::jetzt()->setTimezone($tz);
 $jahrStart = $jetzt->setDate((int)$jetzt->format('Y'), 1, 1)->setTime(0, 0, 0);
 
 ?>
